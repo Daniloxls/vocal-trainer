@@ -94,7 +94,7 @@ function parseMusicXml(text){
     notes.sort((a,b)=>a.t0-b.t0||b.midi-a.midi);
     let ov=0;for(let i=0;i+1<notes.length;i++)if(notes[i+1].t0<notes[i].t1-0.03)ov++;
     for(const n of notes)duration=Math.max(duration,n.t1);
-    groups.push({key:g.vk,track:g.pi,ch:0,name,notes,isDrum:false,mono:notes.length?1-ov/notes.length:0,hasLyrics:notes.some(n=>n.lyric)});
+    groups.push({key:g.vk,track:g.pi,ch:0,name,notes,isDrum:false,prog:-1,mono:notes.length?1-ov/notes.length:0,hasLyrics:notes.some(n=>n.lyric)});
   }
   groups.sort((a,b)=>a.track-b.track||(a.key<b.key?-1:1));
   return {format:'musicxml',title,groups,duration};

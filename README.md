@@ -4,6 +4,8 @@ Treinador de afinação vocal em **um único arquivo HTML**, sem dependências, 
 Carrega a melodia em MIDI ou MusicXML (`.musicxml`, `.xml`, `.mxl`; a letra aparece sob as notas), toca um piano de guia, escuta o microfone e mostra em tempo real se cada nota está afinada.
 Tudo roda no navegador; nada é enviado a lugar nenhum. Interface em português e inglês, com notas em letras ou dó-ré-mi.
 
+**Acompanhamento:** as outras faixas do arquivo tocam junto (piano com amostras; cordas, baixo e bateria sintetizados), com mixer de mudo, solo e volume por faixa.
+
 **Abas:** Músicas (piano roll, trechos, loop com pausa, transposição, zoom, atalhos) · Meu range · Aquecimento guiado · Registro de prática.
 
 ## Usar

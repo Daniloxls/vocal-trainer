@@ -8,7 +8,7 @@ function parseMidi(buf){
   const format=dv.getUint16(p), ntrk=dv.getUint16(p+2), div=dv.getUint16(p+4);
   p+=hlen;
   const smpte=!!(div&0x8000);
-  const tempos=[]; const names={}; const raw=[];
+  const tempos=[]; const names={}; const raw=[]; const progs={};
   for(let ti=0;ti<ntrk&&p+8<=u8.length;ti++){
     const t=tag(); const len=dv.getUint32(p); p+=4;
     const end=Math.min(p+len,u8.length);
@@ -28,7 +28,7 @@ function parseMidi(buf){
       }else if(st===0xF0||st===0xF7){const l=readVLQ();p+=l;}
       else{
         const hi=st&0xF0,ch=st&0x0F;
-        if(hi===0xC0||hi===0xD0){p+=1;}
+        if(hi===0xC0||hi===0xD0){if(hi===0xC0&&progs[ti+':'+ch]===undefined)progs[ti+':'+ch]=u8[p];p+=1;}
         else{
           const a=u8[p++],b=u8[p++];
           const k=ch+':'+a;
@@ -61,7 +61,7 @@ function parseMidi(buf){
   const groups=new Map();
   for(const r of raw){
     const k=r.ti+':'+r.ch;
-    if(!groups.has(k))groups.set(k,{key:k,track:r.ti,ch:r.ch,name:names[r.ti]||'',notes:[],isDrum:r.ch===9});
+    if(!groups.has(k))groups.set(k,{key:k,track:r.ti,ch:r.ch,name:names[r.ti]||'',notes:[],isDrum:r.ch===9,prog:progs[k]===undefined?-1:progs[k]});
     groups.get(k).notes.push({t0:t2s(r.tick0),t1:t2s(r.tick1),midi:r.midi,vel:r.vel});
   }
   const out=[...groups.values()];

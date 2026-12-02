@@ -20,6 +20,15 @@ h2{font-size:16px;margin:0 0 8px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:12px}
 .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
 .row+.row{margin-top:10px}
+.mixrow{display:grid;grid-template-columns:minmax(90px,1.4fr) 128px 34px 34px minmax(80px,1fr);gap:6px 10px;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
+.mixrow .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--fg)}
+.mixrow .nm.you{color:var(--acc)}
+.mixrow select{width:100%}.mixrow input[type=range]{width:100%}
+button.tog{padding:4px 0;font-size:12px;font-weight:700;min-width:30px}
+button.tog.on.m{background:var(--bad);border-color:var(--bad);color:#fff}
+button.tog.on.s{background:var(--mid);border-color:var(--mid);color:#111}
+.mixrow.off{opacity:.45}
+@media(max-width:560px){.mixrow{grid-template-columns:1fr 38px 38px}.mixrow .nm{grid-row:1;grid-column:1}.mixrow .tog.m{grid-row:1;grid-column:2}.mixrow .tog.s{grid-row:1;grid-column:3}.mixrow select{grid-row:2;grid-column:1 / -1}.mixrow input[type=range]{grid-row:3;grid-column:1 / -1}.mixrow>span{display:none}}
 label{font-size:13px;color:var(--mut);display:flex;align-items:center;gap:6px}
 input[type=number],select{background:#12151a;color:var(--fg);border:1px solid var(--line);border-radius:6px;padding:5px 7px;font:inherit}
 input[type=number]{width:76px}
@@ -122,8 +131,14 @@ kbd{background:#12151a;border:1px solid var(--line);border-radius:4px;padding:0 
     <label><span data-i18n="volume"></span> <input type="range" id="vol" min="0" max="100" value="55"></label>
     <label><span data-i18n="octave"></span> <select id="guideOct"><option value="-12" data-i18n="oct_lower"></option><option value="0" selected data-i18n="oct_asis"></option><option value="12" data-i18n="oct_higher"></option></select></label>
     <label><input type="checkbox" id="clicks" checked> <span data-i18n="clicks"></span></label>
+    <label data-i18n-title="backing_tip"><input type="checkbox" id="backing" checked> <span data-i18n="backing"></span></label>
     <span id="guideWarn" class="warn" data-i18n="headphones"></span>
   </div>
+  <details id="mixer" hidden>
+    <summary data-i18n="mixer_title"></summary>
+    <div id="mixRows"></div>
+    <div class="dim" style="margin-top:6px" data-i18n="mixer_note"></div>
+  </details>
   <div class="row">
     <span class="sec" data-i18n="sec_section"></span>
     <label><span data-i18n="from"></span> <input type="number" id="secFrom" value="0" min="0" step="0.1"> s</label>
@@ -272,7 +287,7 @@ sec_sound:'Sound',sec_guide:'Guide',sec_section:'Section',
 transpose:'Transpose',semitones:'semitones',ignore_oct:'Ignore octave',
 ignore_tip:'Counts the note as correct even if you sing it an octave higher or lower. Useful if the part is written for a different voice type.',
 tempo:'Tempo',tolerance:'Tolerance',mic_delay:'Mic delay',
-guide_piano:'Piano guide',volume:'Volume',octave:'Octave',oct_lower:'−1 (lower)',oct_asis:'as written',oct_higher:'+1 (higher)',clicks:'Count-in clicks',
+guide_piano:'Piano guide',backing:'Backing',backing_tip:'Play the other tracks of the file as accompaniment',mixer_title:'Mixer (accompaniment tracks)',mixer_note:'Only piano samples exist, so strings, bass and drums are simple synthesized sounds. M = mute, S = solo.',mix_you:'{0} (your part)',mix_m:'M',mix_s:'S',inst_auto:'Auto',inst_piano:'Piano',inst_pad:'Strings / pad',inst_bass:'Bass',inst_drums:'Drums',inst_off:'Off',volume:'Volume',octave:'Octave',oct_lower:'−1 (lower)',oct_asis:'as written',oct_higher:'+1 (higher)',clicks:'Count-in clicks',
 headphones:'Use headphones with the piano on, or the microphone will hear it.',
 from:'From',to:'To',to_ph:'end',phrase:'Phrase',whole:'Whole song',loop:'Loop section',gap:'Pause between loops',snap:'Snap to notes',
 snap_tip:"Snap the section's edges to the nearest note start and end.",
@@ -369,7 +384,7 @@ sec_sound:'Som',sec_guide:'Guia',sec_section:'Trecho',
 transpose:'Transpor',semitones:'semitons',ignore_oct:'Ignorar oitava',
 ignore_tip:'Considera a nota correta mesmo que você cante uma oitava acima ou abaixo. Útil se a parte foi escrita para outro tipo de voz.',
 tempo:'Andamento',tolerance:'Tolerância',mic_delay:'Atraso do mic',
-guide_piano:'Piano de guia',volume:'Volume',octave:'Oitava',oct_lower:'−1 (mais grave)',oct_asis:'como escrito',oct_higher:'+1 (mais agudo)',clicks:'Cliques de contagem',
+guide_piano:'Piano de guia',backing:'Acompanhamento',backing_tip:'Toca as outras faixas do arquivo como acompanhamento',mixer_title:'Mixer (faixas de acompanhamento)',mixer_note:'Só há amostras de piano; cordas, baixo e bateria são sons sintetizados simples. M = mudo, S = solo.',mix_you:'{0} (sua parte)',mix_m:'M',mix_s:'S',inst_auto:'Auto',inst_piano:'Piano',inst_pad:'Cordas / pad',inst_bass:'Baixo',inst_drums:'Bateria',inst_off:'Desligado',volume:'Volume',octave:'Oitava',oct_lower:'−1 (mais grave)',oct_asis:'como escrito',oct_higher:'+1 (mais agudo)',clicks:'Cliques de contagem',
 headphones:'Use fones de ouvido com o piano ligado, ou o microfone vai captá-lo.',
 from:'De',to:'Até',to_ph:'fim',phrase:'Frase',whole:'Música toda',loop:'Repetir trecho',gap:'Pausa entre repetições',snap:'Ajustar às notas',
 snap_tip:'Ajusta as bordas do trecho para o início e o fim da nota mais próxima.',
@@ -477,7 +492,7 @@ const LEFT=56; let SPAN=8, pitchZ=1, vOff=0;
 
 let parsed=null, notes=[], phrases=[], running=false, endT=0, micReady=false, lastStatus=null, lastResult=null;
 let curGroupIdx=0, songTitle='', curTitle='', prevOpts=null, runStartMs=0;
-let actx=null, master=null, noiseBuf=null, stream=null, analyser=null, tbuf=null, micSrc=null;
+let actx=null, master=null, noiseBuf=null, longNoise=null, stream=null, analyser=null, tbuf=null, micSrc=null;
 let secA=0, secB=null, viewT=-0.5, dragSel=null;
 let seg={a:0,b:0}, pass=null, passNo=0, passRecs={}, totRecs={}, passScores=[], rate=1, curT=0, raf=null;
 let srcs=[], trail=[], lastRef=null, hist=[], pianoSamples=[], pianoPromise=null;
@@ -498,7 +513,7 @@ function bind(id,fmt){const el=$(id),out=$(id+'Val');const f=()=>{out.textConten
 bind('rate',v=>v+'%');bind('tol',v=>'±'+v+' ¢');bind('lat',v=>v+' ms');
 $('transpose').addEventListener('input',()=>{if(!running)draw();});
 $('ignoreOct').addEventListener('change',()=>{if(!running)draw();});
-$('guide').addEventListener('change',()=>{$('guideWarn').style.visibility=$('guide').checked?'visible':'hidden';});
+$('guide').addEventListener('change',()=>{$('guideWarn').style.visibility=$('guide').checked?'visible':'hidden';if(typeof buildMixer==='function'&&parsed)buildMixer();});
 function updateZone(){const tt=+$('tol').value;const z=$('zone');z.style.left=(50-tt/2)+'%';z.style.width=tt+'%';}
 
 function showTab(name){
@@ -525,7 +540,7 @@ function applyLang(){
   document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.dataset.i18nPh);});
   $('micBtn').textContent=t(micReady?'mic_ready':'mic_enable');
   $('lang').value=lang;$('notation').value=notation;
-  fillTrackSel();updateTrackInfo();buildPhrases();updateFit();
+  fillTrackSel();updateTrackInfo();buildPhrases();updateFit();buildMixer();
   if(lastStatus&&lastStatus.key)setStatusK(lastStatus.key,lastStatus.args,lastStatus.cls);
   if(lastResult)renderResults();
   fillNoteSelects();buildExList();renderRangeUI();renderWarmUI();renderLog();
@@ -603,7 +618,7 @@ function updateTrackInfo(){
   $('trackInfo').textContent=t('trackinfo',notes.filter(n=>n.mode!=='listen').length,noteName(lo),noteName(hi),fmtT(endT));
 }
 function loadGroups(p,title){
-  songTitle=title||'';parsed=p;fillTrackSel();
+  songTitle=title||'';parsed=p;resetMix();fillTrackSel();
   const lyg=p.groups.findIndex(g=>g.hasLyrics);const d=lyg>=0?lyg:pickDefault(p.groups);$('trackSel').value=d;useGroup(d);
 }
 function useGroup(i){
@@ -616,7 +631,7 @@ function useGroup(i){
     if(prevOpts){$('ignoreOct').checked=prevOpts.ign;$('transpose').value=prevOpts.tr;prevOpts=null;}
     notes=monophonize(gr.notes);curTitle=songTitle;
   }
-  lastResult=null;
+  lastResult=null;buildMixer();
   if(notes.length)endT=notes[notes.length-1].t1;
   trail=[];pitchZ=1;vOff=0;updateTrackInfo();buildPhrases();setSection(0,null);viewT=-0.5;updateFit();
   if(notes.length)setStatusK(gr.generated?'wu_ready':'st_ready');
@@ -879,6 +894,8 @@ function ensureCtx(){
   master=actx.createGain();master.gain.value=1;master.connect(comp);comp.connect(actx.destination);
   noiseBuf=actx.createBuffer(1,Math.floor(actx.sampleRate*0.04),actx.sampleRate);
   const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*0.18));
+  longNoise=actx.createBuffer(1,actx.sampleRate,actx.sampleRate);
+  const d2=longNoise.getChannelData(0);for(let i=0;i<d2.length;i++)d2[i]=Math.random()*2-1;
   return actx;
 }
 async function loadPiano(){
@@ -896,11 +913,11 @@ function track(src,gn){
   srcs.push({src,gn});
   src.onended=()=>{const i=srcs.findIndex(x=>x.src===src);if(i>=0)srcs.splice(i,1);try{gn.disconnect();}catch(e){}};
 }
-function playNote(m,c0,dur,vel){
+function playNote(m,c0,dur,vel,dest){
   const usePiano=pianoSamples.length>0;
   const lvl=(+$('vol').value/100)*2.0*(0.6+0.4*(vel||90)/127);
   const end=c0+Math.max(0.05,dur);
-  const gn=actx.createGain();gn.connect(master);
+  const gn=actx.createGain();gn.connect(dest||master);
   let src;
   if(usePiano){const s=pickSample(m);src=actx.createBufferSource();src.buffer=s.buf;src.playbackRate.value=Math.pow(2,(m-s.m)/12);}
   else{src=actx.createOscillator();src.type='triangle';src.frequency.value=mtof(m);}
@@ -918,6 +935,138 @@ function tickSound(tt,accent){
 function stopAudio(){
   if(!actx)return;const now=actx.currentTime,list=srcs;srcs=[];
   for(const o of list){try{o.gn.gain.cancelScheduledValues(now);o.gn.gain.setTargetAtTime(0.0001,now,0.02);o.src.stop(now+0.15);}catch(e){}}
+}
+
+/* ---------- accompaniment: simple instruments + mixer ---------- */
+let mix=[], buses={};
+const VOCAL_RE=/vocal|voice|vox|voz|sing|lead|soprano|tenor|choir|coro/i;
+function autoInst(g){
+  if(g.isDrum)return 'drums';
+  const p=g.prog;
+  if(p>=0){if(p>=32&&p<=39)return 'bass';if((p>=16&&p<=23)||(p>=40&&p<=103))return 'pad';return 'piano';}
+  if(/drum|perc|bateria/i.test(g.name))return 'drums';
+  if(/bass|baix/i.test(g.name))return 'bass';
+  if(/string|violin|viola|cello|pad|organ|synth|cordas|orquestra|brass|horn/i.test(g.name))return 'pad';
+  return 'piano';
+}
+function getMix(i){
+  if(!mix[i]){const g=parsed&&parsed.groups[i];mix[i]={mute:!!(g&&(g.hasLyrics||VOCAL_RE.test(g.name||''))),solo:false,vol:60,inst:'auto'};}
+  return mix[i];
+}
+function resetMix(){
+  mix=[];
+  for(const k in buses){try{buses[k].disconnect();}catch(e){}}
+  buses={};
+}
+function busFor(i){
+  if(!buses[i]){const b=actx.createGain();b.connect(master);buses[i]=b;}
+  return buses[i];
+}
+function applyBuses(){
+  if(!actx||!parsed)return;
+  const idx=[];parsed.groups.forEach((g,i)=>{if(!g.generated)idx.push(i);});
+  const anySolo=idx.some(i=>getMix(i).solo);
+  const now=actx.currentTime;
+  for(const i of idx){
+    const m=getMix(i),muted=(i===curGroupIdx)?!$('guide').checked:m.mute;
+    const on=!muted&&(!anySolo||m.solo);
+    const gp=busFor(i).gain;gp.cancelScheduledValues(now);gp.setTargetAtTime(on?m.vol/60:0,now,0.02);
+  }
+}
+function envDecay(gn,c0,peak,dec){gn.gain.setValueAtTime(peak,c0);gn.gain.exponentialRampToValueAtTime(0.0001,c0+dec);}
+function synthPad(m,c0,dur,lvl,bus){
+  const end=c0+Math.max(0.15,dur),f=mtof(m),att=Math.min(0.15,(end-c0)*0.5),peak=lvl*0.07;
+  const gn=actx.createGain(),lp=actx.createBiquadFilter();
+  lp.type='lowpass';lp.frequency.value=Math.min(2400,f*4);lp.Q.value=0.5;
+  gn.gain.setValueAtTime(0.0001,c0);gn.gain.linearRampToValueAtTime(peak,c0+att);
+  gn.gain.setValueAtTime(peak,Math.max(c0+att,end-0.02));gn.gain.setTargetAtTime(0.0001,end,0.12);
+  lp.connect(gn);gn.connect(bus);
+  for(const d of [-7,7]){const o=actx.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=d;o.connect(lp);o.start(c0);o.stop(end+0.9);track(o,gn);}
+}
+function synthBass(m,c0,dur,lvl,bus){
+  const end=c0+Math.max(0.1,dur),f=mtof(m),peak=lvl*0.3;
+  const gn=actx.createGain(),lp=actx.createBiquadFilter(),o=actx.createOscillator();
+  o.type='triangle';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=700;
+  gn.gain.setValueAtTime(0.0001,c0);gn.gain.linearRampToValueAtTime(peak,c0+0.012);
+  gn.gain.setTargetAtTime(peak*0.6,c0+0.012,0.12);gn.gain.setValueAtTime(peak*0.6,Math.max(c0+0.05,end-0.03));gn.gain.setTargetAtTime(0.0001,end,0.05);
+  o.connect(lp);lp.connect(gn);gn.connect(bus);o.start(c0);o.stop(end+0.5);track(o,gn);
+}
+function drumNoise(c0,type,freq,q,peak,dec,bus){
+  const s=actx.createBufferSource();s.buffer=longNoise;
+  const f=actx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
+  const gn=actx.createGain();envDecay(gn,c0,peak,dec);
+  s.connect(f);f.connect(gn);gn.connect(bus);s.start(c0,Math.random()*0.5);s.stop(c0+dec+0.05);track(s,gn);
+}
+function drumTone(c0,f0,f1,peak,dec,bus,type){
+  const o=actx.createOscillator(),gn=actx.createGain();
+  o.type=type||'sine';o.frequency.setValueAtTime(f0,c0);o.frequency.exponentialRampToValueAtTime(f1,c0+dec*0.6);
+  envDecay(gn,c0,peak,dec);o.connect(gn);gn.connect(bus);o.start(c0);o.stop(c0+dec+0.05);track(o,gn);
+}
+function synthDrum(k,c0,lvl,bus){
+  if(k===35||k===36)drumTone(c0,150,45,lvl*0.7,0.3,bus);
+  else if(k===38||k===40||k===37||k===39){drumNoise(c0,'bandpass',1800,0.8,lvl*0.5,0.18,bus);drumTone(c0,200,150,lvl*0.25,0.1,bus,'triangle');}
+  else if(k===42||k===44)drumNoise(c0,'highpass',7000,0.7,lvl*0.25,0.05,bus);
+  else if(k===46)drumNoise(c0,'highpass',7000,0.7,lvl*0.25,0.25,bus);
+  else if(k===51||k===53||k===59||k===56)drumNoise(c0,'highpass',6000,0.7,lvl*0.18,0.3,bus);
+  else if(k===49||k===52||k===55||k===57)drumNoise(c0,'highpass',5000,0.7,lvl*0.25,0.9,bus);
+  else if(k>=41&&k<=50){const f=90+(k-41)*18;drumTone(c0,f*1.6,f,lvl*0.7,0.28,bus);}
+  else drumNoise(c0,'bandpass',3000,1,lvl*0.2,0.04,bus);
+}
+function playVoice(inst,n,c0,dur,tr,bus){
+  const vel=n.vel||90;
+  if(inst==='piano'){playNote(n.midi+tr,c0,dur,vel,bus);return;}
+  const lvl=(+$('vol').value/100)*2.0*(0.6+0.4*vel/127);
+  if(inst==='pad')synthPad(n.midi+tr,c0,dur,lvl,bus);
+  else if(inst==='bass')synthBass(n.midi+tr,c0,dur,lvl,bus);
+  else if(inst==='drums')synthDrum(n.midi,c0,lvl,bus);
+}
+function scheduleBacking(a,b,startCtx){
+  if(!parsed||!$('backing').checked)return;
+  const cur=parsed.groups[curGroupIdx];if(!cur||cur.generated)return;
+  const tr=+$('transpose').value||0;
+  parsed.groups.forEach((g,i)=>{
+    if(i===curGroupIdx||g.generated||g.demo)return;
+    const m=getMix(i),inst=m.inst==='auto'?autoInst(g):m.inst;
+    if(inst==='off')return;
+    const bus=busFor(i);
+    for(const n of g.notes){
+      if(n.t1<=a||n.t0>=b)continue;
+      const s=Math.max(n.t0,a),e=Math.min(n.t1,b);
+      playVoice(inst,n,startCtx+(s-a)/rate,(e-s)/rate,inst==='drums'?0:tr,bus);
+    }
+  });
+}
+function buildMixer(){
+  const box=$('mixer'),rows=$('mixRows');rows.innerHTML='';
+  const gs=parsed?parsed.groups:[],cur=gs[curGroupIdx],list=[];
+  gs.forEach((g,i)=>{if(!g.generated&&!g.demo&&g.notes.length)list.push(i);});
+  if(!cur||cur.generated||list.length<2){box.hidden=true;return;}
+  box.hidden=false;
+  for(const i of list){
+    const g=gs[i],m=getMix(i),you=i===curGroupIdx;
+    const muted=you?!$('guide').checked:m.mute;
+    const row=document.createElement('div');row.className='mixrow'+((muted||(list.some(j=>getMix(j).solo)&&!m.solo))?' off':'');
+    const nm=document.createElement('div');nm.className='nm'+(you?' you':'');
+    const base=g.name||t('track',g.track+1);nm.textContent=you?t('mix_you',base):base;nm.title=nm.textContent;
+    row.appendChild(nm);
+    if(you)row.appendChild(document.createElement('span'));
+    else{
+      const sel=document.createElement('select');
+      for(const k of ['auto','piano','pad','bass','drums','off']){
+        const o=document.createElement('option');o.value=k;o.textContent=t('inst_'+k)+(k==='auto'?' · '+t('inst_'+autoInst(g)):'');sel.appendChild(o);
+      }
+      sel.value=m.inst;sel.onchange=()=>{m.inst=sel.value;};
+      row.appendChild(sel);
+    }
+    const bm=document.createElement('button');bm.className='small tog m'+(muted?' on':'');bm.textContent=t('mix_m');
+    bm.onclick=()=>{if(you){$('guide').checked=!$('guide').checked;$('guide').dispatchEvent(new Event('change'));}else{m.mute=!m.mute;applyBuses();buildMixer();}};
+    const bs=document.createElement('button');bs.className='small tog s'+(m.solo?' on':'');bs.textContent=t('mix_s');
+    bs.onclick=()=>{m.solo=!m.solo;applyBuses();buildMixer();};
+    const vr=document.createElement('input');vr.type='range';vr.min=0;vr.max=100;vr.value=m.vol;
+    vr.oninput=()=>{m.vol=+vr.value;applyBuses();};
+    row.appendChild(bm);row.appendChild(bs);row.appendChild(vr);rows.appendChild(row);
+  }
+  applyBuses();
 }
 
 /* ---------- microphone + pitch ---------- */
@@ -969,7 +1118,7 @@ function scheduleGuide(a,b,startCtx){
     if(n.mode==='echo')continue;
     if(n.t1<=a||n.t0>=b)continue;
     const s=Math.max(n.t0,a),e=Math.min(n.t1,b);
-    playNote(n.midi+tr,startCtx+(s-a)/rate,(e-s)/rate,90);
+    playNote(n.midi+tr,startCtx+(s-a)/rate,(e-s)/rate,90,busFor(curGroupIdx));
   }
 }
 function beginPass(startCtx,first,earliest){
@@ -980,7 +1129,9 @@ function beginPass(startCtx,first,earliest){
   if($('clicks').checked){
     for(let i=0;i<4;i++){const ct=startCtx-(3-i)*sp;if(ct>=earliest-0.001&&ct>=actx.currentTime)tickSound(ct,i===3);}
   }
+  applyBuses();
   if($('guide').checked)scheduleGuide(seg.a,seg.b,startCtx);
+  scheduleBacking(seg.a,seg.b,startCtx);
 }
 function mergeRecs(){
   for(const k in passRecs){
