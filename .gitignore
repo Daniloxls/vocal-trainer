@@ -2,3 +2,4 @@ tests/out/
 __pycache__/
 node_modules/
 *.sf2
+tests/real/
