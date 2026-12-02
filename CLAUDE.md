@@ -19,7 +19,8 @@ A ferramenta é usada por ele no dia a dia e mostrada à professora, que usa pri
 - O microfone é pedido sem cancelamento de eco, sem supressão de ruído e sem ganho automático.
 
 ## Próximos passos combinados (em ordem)
-1. **Letra via MusicXML** (`.musicxml` e `.mxl`, que é zip: usar `DecompressionStream('deflate-raw')`; considerar também `.mscz`). Mostrar a sílaba sob cada nota no piano roll e destacar a atual, como karaokê. O MusicXML pode substituir o MIDI como entrada (notas, tempo, letra e dinâmicas).
+1. **Letra via MusicXML** (FEITO em parte: `src/musicxml.js` lê `.musicxml/.xml/.mxl`, letra numa faixa sob o piano roll com a sílaba atual destacada. Falta: `.mscz`, repetições/voltas, dinâmicas, MusicXML como entrada completa).
+   Plano original: (`.musicxml` e `.mxl`, que é zip: usar `DecompressionStream('deflate-raw')`; considerar também `.mscz`). Mostrar a sílaba sob cada nota no piano roll e destacar a atual, como karaokê. O MusicXML pode substituir o MIDI como entrada (notas, tempo, letra e dinâmicas).
 2. **Acompanhamento** das outras faixas do MIDI: mini mixer com mudo, solo e volume por faixa. Só há amostras de piano, então sintetizar o resto de forma simples (pad/cordas, baixo, bateria por ruído filtrado).
 3. Sobrepor o contorno da voz original (MP3 só com a voz) ao da pessoa; gravar a passada e ouvir de volta.
 4. PWA (offline e instalável no celular) e relatório para a professora.

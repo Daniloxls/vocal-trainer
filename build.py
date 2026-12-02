@@ -3,7 +3,7 @@ Also copies it to index.html at the root, which is what GitHub Pages serves."""
 import pathlib
 root=pathlib.Path(__file__).parent
 tpl=(root/'src/trainer.template.html').read_text(encoding='utf8')
-core=(root/'src/core.js').read_text(encoding='utf8').strip('\n')
+core='\n'.join((root/f).read_text(encoding='utf8').strip('\n') for f in ('src/core.js','src/musicxml.js'))
 piano=(root/'assets/piano.json').read_text(encoding='utf8')
 assert '// __CORE__' in tpl and '/*__PIANO__*/[]' in tpl
 out=tpl.replace('// __CORE__',core).replace('/*__PIANO__*/[]',piano)

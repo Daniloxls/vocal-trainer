@@ -1,7 +1,7 @@
 # Vocal Pitch Trainer
 
 Treinador de afinação vocal em **um único arquivo HTML**, sem dependências, pensado para teatro musical.
-Carrega a melodia em MIDI, toca um piano de guia, escuta o microfone e mostra em tempo real se cada nota está afinada.
+Carrega a melodia em MIDI ou MusicXML (`.musicxml`, `.xml`, `.mxl`; a letra aparece sob as notas), toca um piano de guia, escuta o microfone e mostra em tempo real se cada nota está afinada.
 Tudo roda no navegador; nada é enviado a lugar nenhum. Interface em português e inglês, com notas em letras ou dó-ré-mi.
 
 **Abas:** Músicas (piano roll, trechos, loop com pausa, transposição, zoom, atalhos) · Meu range · Aquecimento guiado · Registro de prática.
@@ -32,6 +32,7 @@ Os testes abrem o Chrome com um microfone falso que canta sempre Dó4, então as
 | Caminho | O que é |
 |---|---|
 | `src/trainer.template.html` | Interface, textos (PT/EN), todas as abas e a lógica de treino |
+| `src/musicxml.js` | Leitor de MusicXML/MXL (notas, ligaduras, andamento, letra) |
 | `src/core.js` | Parser de MIDI, `monophonize`, `pickDefault`, `noteAt`, detector de pitch YIN |
 | `assets/piano.json` | 22 amostras de piano (MP3 em base64, afinadas) inseridas no HTML na montagem |
 | `assets/PIANO-LICENSE.txt` | Licença do soundfont (CC BY 3.0). Os créditos também aparecem na página |

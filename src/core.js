@@ -76,7 +76,7 @@ function parseMidi(buf){
   return {format,groups:out,duration};
 }
 function monophonize(src){
-  const a=src.map(n=>({t0:n.t0,t1:n.t1,midi:n.midi})).sort((x,y)=>x.t0-y.t0||y.midi-x.midi);
+  const a=src.map(n=>({t0:n.t0,t1:n.t1,midi:n.midi,lyric:n.lyric})).sort((x,y)=>x.t0-y.t0||y.midi-x.midi);
   const out=[];
   for(const n of a){
     const last=out[out.length-1];

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE score-partwise PUBLIC "-//Recordare//DTD MusicXML 3.1 Partwise//EN" "http://www.musicxml.org/dtds/partwise.dtd">
+<score-partwise version="3.1"><work><work-title>Teste &amp; Letra</work-title></work>
+<part-list><score-part id="P1"><part-name>Voz</part-name></score-part></part-list>
+<part id="P1">
+<measure number="1"><attributes><divisions>2</divisions></attributes>
+<direction><sound tempo="120"/></direction>
+<note><pitch><step>C</step><octave>4</octave></pitch><duration>2</duration><lyric number="1"><syllabic>begin</syllabic><text>Ma</text></lyric></note>
+<note><pitch><step>D</step><alter>1</alter><octave>4</octave></pitch><duration>2</duration><lyric number="1"><syllabic>end</syllabic><text>ria</text></lyric></note>
+<note><rest/><duration>2</duration></note>
+<note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><tie type="start"/><lyric><syllabic>single</syllabic><text>lá</text></lyric></note>
+<note><pitch><step>E</step><octave>4</octave></pitch><duration>1</duration><tie type="stop"/></note>
+</measure>
+<measure number="2"><direction><sound tempo="60"/></direction>
+<note><pitch><step>G</step><octave>4</octave></pitch><duration>2</duration><lyric><syllabic>single</syllabic><text>sol</text><extend/></lyric></note>
+</measure></part></score-partwise>

@@ -98,7 +98,7 @@ kbd{background:#12151a;border:1px solid var(--line);border-radius:4px;padding:0 
 <section id="tab-song">
 <div class="panel">
   <div class="row">
-    <input type="file" id="file" accept=".mid,.midi,audio/midi,audio/x-midi">
+    <input type="file" id="file" accept=".mid,.midi,.musicxml,.xml,.mxl,audio/midi,audio/x-midi">
     <button id="demoBtn" data-i18n="demo"></button>
     <button id="micBtn"></button>
     <label><span data-i18n="part"></span> <select id="trackSel" disabled></select></label>
@@ -331,7 +331,7 @@ function parseMidi(buf){
   return {format,groups:out,duration};
 }
 function monophonize(src){
-  const a=src.map(n=>({t0:n.t0,t1:n.t1,midi:n.midi})).sort((x,y)=>x.t0-y.t0||y.midi-x.midi);
+  const a=src.map(n=>({t0:n.t0,t1:n.t1,midi:n.midi,lyric:n.lyric})).sort((x,y)=>x.t0-y.t0||y.midi-x.midi);
   const out=[];
   for(const n of a){
     const last=out[out.length-1];
@@ -379,6 +379,140 @@ function yin(buf,sr){
   return{freq:sr/b,conf:1-cm[tau]};
 }
 // </core>
+/* ---------- MusicXML (.musicxml / .xml / .mxl) ---------- */
+function parseXml(src){
+  const ent={lt:'<',gt:'>',amp:'&',quot:'"',apos:"'"};
+  const dec=s=>s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi,(m,e)=>e[0]==='#'?String.fromCodePoint(e[1]==='x'||e[1]==='X'?parseInt(e.slice(2),16):+e.slice(1)):(ent[e]!==undefined?ent[e]:m));
+  const root={name:'#root',attrs:{},kids:[],text:''};const st=[root];
+  const re=/<!--[\s\S]*?-->|<!\[CDATA\[([\s\S]*?)\]\]>|<\?[\s\S]*?\?>|<!DOCTYPE[^>]*>|<(\/?)([\w:.-]+)((?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|([^<]+)/g;
+  let m;
+  while((m=re.exec(src))){
+    const top=st[st.length-1];
+    if(m[1]!==undefined){top.text+=m[1];continue;}
+    if(m[6]!==undefined){top.text+=dec(m[6]);continue;}
+    if(m[3]===undefined)continue;
+    if(m[2]){if(st.length>1)st.pop();continue;}
+    const el={name:m[3],attrs:{},kids:[],text:''};
+    m[4].replace(/([\w:.-]+)\s*=\s*(?:"([^"]*)"|'([^']*)')/g,(x,k,a,b)=>{el.attrs[k]=dec(a!==undefined?a:b);return x;});
+    top.kids.push(el);
+    if(!m[5])st.push(el);
+  }
+  return root;
+}
+function xmlKid(el,name){for(const k of el.kids)if(k.name===name)return k;return null;}
+function xmlKids(el,name){return el.kids.filter(k=>k.name===name);}
+function xmlNum(el,name,def){const k=xmlKid(el,name);if(!k)return def;const v=parseFloat(k.text);return isNaN(v)?def:v;}
+const STEP_SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+function parseMusicXml(text){
+  const doc=parseXml(text.replace(/^﻿/,''));
+  const sc=xmlKid(doc,'score-partwise');
+  if(!sc)throw new Error(xmlKid(doc,'score-timewise')?'MusicXML "timewise" is not supported; export as "partwise".':'This does not look like a MusicXML file.');
+  const partNames={};
+  const pl=xmlKid(sc,'part-list');
+  if(pl)for(const sp of xmlKids(pl,'score-part')){const n=xmlKid(sp,'part-name');partNames[sp.attrs.id]=n?n.text.trim():'';}
+  const title=(()=>{const w=xmlKid(sc,'work'),wt=w&&xmlKid(w,'work-title');if(wt&&wt.text.trim())return wt.text.trim();const mt=xmlKid(sc,'movement-title');return mt?mt.text.trim():'';})();
+  const parts=xmlKids(sc,'part');
+  /* pass 1: notes in quarter-note positions, plus tempo changes (q = quarters) */
+  const tempos=[{q:0,bpm:120}];const raw=[];
+  parts.forEach((part,pi)=>{
+    let div=1,pos=0;const open={};
+    for(const meas of xmlKids(part,'measure')){
+      const mStart=pos;let maxPos=pos;let lastStart=pos;
+      for(const el of meas.kids){
+        if(el.name==='attributes'){const d=xmlNum(el,'divisions',0);if(d>0)div=d;}
+        else if(el.name==='direction'||el.name==='sound'){
+          const snd=el.name==='sound'?el:xmlKid(el,'sound');
+          const bpm=snd&&parseFloat(snd.attrs.tempo);
+          if(bpm>0&&pi===0)tempos.push({q:pos,bpm});
+        }
+        else if(el.name==='backup'){pos-=xmlNum(el,'duration',0)/div;}
+        else if(el.name==='forward'){pos+=xmlNum(el,'duration',0)/div;maxPos=Math.max(maxPos,pos);}
+        else if(el.name==='note'){
+          const dur=xmlNum(el,'duration',0)/div;
+          const chord=!!xmlKid(el,'chord'),grace=!!xmlKid(el,'grace');
+          const start=chord?lastStart:pos;
+          if(!chord)lastStart=pos;
+          if(!grace&&!chord)pos+=dur;
+          maxPos=Math.max(maxPos,pos);
+          if(grace||xmlKid(el,'rest'))continue;
+          const pit=xmlKid(el,'pitch');if(!pit)continue;
+          const step=(xmlKid(pit,'step')||{text:'C'}).text.trim();
+          const midi=12*(xmlNum(pit,'octave',4)+1)+(STEP_SEMI[step]||0)+Math.round(xmlNum(pit,'alter',0));
+          const voice=((xmlKid(el,'voice')||{text:'1'}).text.trim())||'1';
+          const staff=((xmlKid(el,'staff')||{text:'1'}).text.trim())||'1';
+          const vk=pi+':'+staff+':'+voice;
+          const ties=xmlKids(el,'tie').map(x=>x.attrs.type);
+          const tieStop=ties.includes('stop'),tieStart=ties.includes('start');
+          const ok=vk+':'+midi;
+          if(tieStop&&open[ok]){open[ok].q1=start+dur;if(!tieStart)delete open[ok];continue;}
+          let lyric='';
+          const ly=xmlKids(el,'lyric').find(l=>!l.attrs.number||l.attrs.number==='1')||xmlKid(el,'lyric');
+          if(ly){
+            const tx=xmlKids(ly,'text').map(x=>x.text).join('');
+            const sy=(xmlKid(ly,'syllabic')||{text:''}).text.trim();
+            lyric=tx+((sy==='begin'||sy==='middle')&&tx?'-':'');
+          }
+          const n={pi,vk,midi,q0:start,q1:start+dur,lyric,vel:90};
+          raw.push(n);if(tieStart)open[ok]=n;
+        }
+      }
+      pos=Math.max(maxPos,mStart);
+    }
+  });
+  tempos.sort((a,b)=>a.q-b.q);
+  const tm=[{q:0,sec:0,bpm:120}];
+  for(const t of tempos){const l=tm[tm.length-1];if(t.q===l.q){l.bpm=t.bpm;continue;}tm.push({q:t.q,sec:l.sec+(t.q-l.q)*60/l.bpm,bpm:t.bpm});}
+  const q2s=q=>{let lo=0,hi=tm.length-1;while(lo<hi){const m=(lo+hi+1)>>1;if(tm[m].q<=q)lo=m;else hi=m-1;}const s=tm[lo];return s.sec+(q-s.q)*60/s.bpm;};
+  const byKey=new Map();
+  raw.forEach(n=>{if(!byKey.has(n.vk))byKey.set(n.vk,{vk:n.vk,pi:n.pi,notes:[]});byKey.get(n.vk).notes.push(n);});
+  const perPart={};for(const g of byKey.values())perPart[g.pi]=(perPart[g.pi]||0)+1;
+  const groups=[];let duration=0;
+  for(const g of byKey.values()){
+    const base=partNames[parts[g.pi].attrs.id]||'';
+    const sub=g.vk.split(':');
+    const name=(base||'Part '+(g.pi+1))+(perPart[g.pi]>1?' ('+sub[1]+'.'+sub[2]+')':'');
+    const notes=g.notes.map(n=>({t0:q2s(n.q0),t1:q2s(n.q1),midi:n.midi,vel:n.vel,lyric:n.lyric}));
+    notes.sort((a,b)=>a.t0-b.t0||b.midi-a.midi);
+    let ov=0;for(let i=0;i+1<notes.length;i++)if(notes[i+1].t0<notes[i].t1-0.03)ov++;
+    for(const n of notes)duration=Math.max(duration,n.t1);
+    groups.push({key:g.vk,track:g.pi,ch:0,name,notes,isDrum:false,mono:notes.length?1-ov/notes.length:0,hasLyrics:notes.some(n=>n.lyric)});
+  }
+  groups.sort((a,b)=>a.track-b.track||(a.key<b.key?-1:1));
+  return {format:'musicxml',title,groups,duration};
+}
+async function unzipRead(buf,pick){
+  const u8=new Uint8Array(buf),dv=new DataView(buf);
+  let e=u8.length-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw new Error('This does not look like a MusicXML file.');
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+  const ents=[];
+  for(let i=0;i<n;i++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    ents.push({name:new TextDecoder().decode(u8.subarray(p+46,p+46+nl)),method,csize,off});
+    p+=46+nl+xl+cl;
+  }
+  const read=async en=>{
+    const lo=en.off,nl=dv.getUint16(lo+26,true),xl=dv.getUint16(lo+28,true),d0=lo+30+nl+xl;
+    const data=u8.subarray(d0,d0+en.csize);
+    if(en.method===0)return new TextDecoder().decode(data);
+    if(en.method!==8)throw new Error('Unsupported zip compression.');
+    const ds=new DecompressionStream('deflate-raw');
+    const w=ds.writable.getWriter();w.write(data);w.close();
+    return new TextDecoder().decode(await new Response(ds.readable).arrayBuffer());
+  };
+  return pick(ents,read);
+}
+async function readMxl(buf){
+  return unzipRead(buf,async(ents,read)=>{
+    let path=null;
+    const c=ents.find(x=>x.name==='META-INF/container.xml');
+    if(c){const r=xmlKid(parseXml(await read(c)),'container');const rf=r&&xmlKid(r,'rootfiles');const f=rf&&xmlKid(rf,'rootfile');if(f)path=f.attrs['full-path'];}
+    const en=ents.find(x=>x.name===path)||ents.find(x=>/\.(xml|musicxml)$/i.test(x.name)&&!/^META-INF\//.test(x.name));
+    if(!en)throw new Error('This does not look like a MusicXML file.');
+    return read(en);
+  });
+}
 </script>
 
 <script>
@@ -406,7 +540,7 @@ zt_in:'Zoom in (time)',zt_out:'Zoom out (time)',zp_in:'Zoom in (pitch)',zp_out:'
 back4:'Scroll back 4 seconds',fwd4:'Scroll forward 4 seconds',
 target:'Target note',singing:'You are singing',deviation:'Deviation',m_flat:'flat',m_in:'in tune',m_sharp:'sharp',mic_level:'Microphone level',
 start:'● Start',stop:'■ Stop and score',
-status_default:'Load a MIDI file or try the demo melody.',canvas_empty:'Load a MIDI file or try the demo melody',
+status_default:'Load a MIDI or MusicXML file or try the demo melody.',canvas_empty:'Load a MIDI or MusicXML file or try the demo melody',
 tips_title:'How it works and tips',
 tips:'<li>The piano roll shows the target notes as bars. Your voice is drawn as dots: green is within tolerance, amber is up to twice the tolerance, red is further off.</li>'+
 '<li><b>Sections:</b> drag on the roll, type From and To in seconds, or pick a phrase. With "Snap to notes" on, the edges land on note boundaries. Tick "Loop section" to repeat it. The pause between loops gives you time to breathe, and the count-in clicks tell you when the next pass starts.</li>'+
@@ -415,13 +549,13 @@ tips:'<li>The piano roll shows the target notes as bars. Your voice is drawn as 
 '<li>With "Ignore octave" on, singing the same note in another octave counts as correct. Turn it off to be strict, or use Transpose to move the whole part by semitones.</li>'+
 '<li><b>Keyboard shortcuts</b> (Songs tab): <kbd>Space</kbd> start / stop and score, <kbd>Esc</kbd> stop, <kbd>L</kbd> loop, <kbd>M</kbd> mute the piano guide, <kbd>←</kbd> <kbd>→</kbd> scroll (with Shift, a bigger step), <kbd>[</kbd> and <kbd>]</kbd> set the section start and end at the white line, <kbd>+</kbd> <kbd>−</kbd> zoom time, <kbd>↑</kbd> <kbd>↓</kbd> zoom pitch (with Alt, move up or down), <kbd>0</kbd> reset zoom. They are off while you type in a field.</li>'+
 '<li><b>My range</b> measures your comfortable and extended range and suggests how to transpose each song. <b>Warm-up</b> builds a routine inside your range and plays it in the Songs tab. <b>Log</b> keeps your practice history on this device.</li>'+
-'<li>Don\'t have a MIDI file? In MuseScore, use File → Export → MIDI. Or convert a vocal recording to MIDI with a tool such as Basic Pitch.</li>'+
+'<li>Don\'t have a MIDI file? In MuseScore, use File → Export → MIDI. In MuseScore you can also export MusicXML (File → Export → MusicXML): it brings the lyrics, which are shown under the notes. Or convert a vocal recording to MIDI with a tool such as Basic Pitch.</li>'+
 '<li>Works best in Chrome or Edge. If the browser blocks the microphone on a local file, serve the folder with <code>python3 -m http.server</code> and open <code>http://localhost:8000</code>.</li>',
 credits:'<b>Piano sound credits:</b> "Grand piano soundfont (Yamaha Disklavier Pro)", release 2016-08-04, produced by roberto@zenvoid.org for the FreePats project, built from the Zenph Studios Yamaha Disklavier Pro Piano Multisamples for OLPC (recorded by Dr. Mikhail Krishtal and team, Zenph Studios; donated via cSounds.com / Dr. Richard Boulanger). Licensed under <a href="http://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">Creative Commons Attribution 3.0</a>. The samples used here were trimmed, level-matched and re-encoded to MP3.',
 n_notes:'{0} notes',no_notes:'No notes in this part.',track:'Track {0}',ch:'ch',drums:'(drums)',demo_name:'Demo melody',wu_part:'Warm-up',
 trackinfo:'{0} notes · {1} to {2} · {3}',phrase_opt:'{0} · {1} to {2} · {3} notes',round_opt:'Round {0} · {1} · {2}',
 st_ready:'Ready. Select a section if you like, then press Start.',
-err_midi:'This does not look like a MIDI file.',st_readfail:'Could not read that file: {0}',
+err_midi:'This does not look like a MIDI file.',err_mxl:'This does not look like a MusicXML file.',err_timewise:'This MusicXML is "timewise"; export it as "partwise".',err_zipcomp:'Unsupported compression inside the .mxl file.',err_nozip:'This browser cannot open .mxl files; export as uncompressed .musicxml.',st_readfail:'Could not read that file: {0}',
 st_piano_ok:'Piano ready. Load a MIDI file or try the demo melody.',st_piano_bad:'Piano sound could not be loaded; a simple tone will be used.',
 st_micreq:'Requesting the microphone… look for a permission prompt near the address bar.',st_micready:'Microphone ready.',
 mh_nomedia:'This browser context does not offer a microphone at all (page address: {0}). This happens when the page is opened from an insecure address or inside a preview.',
@@ -503,7 +637,7 @@ zt_in:'Aproximar (tempo)',zt_out:'Afastar (tempo)',zp_in:'Aproximar (notas)',zp_
 back4:'Voltar 4 segundos',fwd4:'Avançar 4 segundos',
 target:'Nota alvo',singing:'Você está cantando',deviation:'Desvio',m_flat:'abaixo',m_in:'afinado',m_sharp:'acima',mic_level:'Nível do microfone',
 start:'● Começar',stop:'■ Parar e pontuar',
-status_default:'Carregue um arquivo MIDI ou teste a melodia de exemplo.',canvas_empty:'Carregue um arquivo MIDI ou teste a melodia de exemplo',
+status_default:'Carregue um arquivo MIDI ou MusicXML ou teste a melodia de exemplo.',canvas_empty:'Carregue um arquivo MIDI ou MusicXML ou teste a melodia de exemplo',
 tips_title:'Como funciona e dicas',
 tips:'<li>O piano roll mostra as notas-alvo como barras. Sua voz aparece como pontos: verde dentro da tolerância, âmbar até o dobro da tolerância e vermelho mais longe.</li>'+
 '<li><b>Trechos:</b> arraste sobre o roll, digite De e Até em segundos ou escolha uma frase. Com "Ajustar às notas" ligado, as bordas caem nos limites das notas. Marque "Repetir trecho" para repeti-lo. A pausa entre repetições dá tempo de respirar, e os cliques de contagem avisam quando a próxima passada começa.</li>'+
@@ -512,13 +646,13 @@ tips:'<li>O piano roll mostra as notas-alvo como barras. Sua voz aparece como po
 '<li>Com "Ignorar oitava" ligado, cantar a mesma nota em outra oitava conta como correto. Desligue para ser rigoroso ou use Transpor para mover a parte inteira em semitons.</li>'+
 '<li><b>Atalhos de teclado</b> (aba Músicas): <kbd>Espaço</kbd> começar / parar e pontuar, <kbd>Esc</kbd> parar, <kbd>L</kbd> repetir, <kbd>M</kbd> silenciar o piano guia, <kbd>←</kbd> <kbd>→</kbd> rolar (com Shift, passo maior), <kbd>[</kbd> e <kbd>]</kbd> definem o início e o fim do trecho na linha branca, <kbd>+</kbd> <kbd>−</kbd> zoom no tempo, <kbd>↑</kbd> <kbd>↓</kbd> zoom nas notas (com Alt, sobe ou desce), <kbd>0</kbd> restaura o zoom. Ficam desligados enquanto você digita em um campo.</li>'+
 '<li><b>Meu range</b> mede sua extensão confortável e estendida e sugere como transpor cada música. <b>Aquecimento</b> monta uma rotina dentro do seu range e toca na aba Músicas. <b>Registro</b> guarda seu histórico de prática neste aparelho.</li>'+
-'<li>Não tem um arquivo MIDI? No MuseScore, use Arquivo → Exportar → MIDI. Ou converta uma gravação vocal em MIDI com uma ferramenta como o Basic Pitch.</li>'+
+'<li>Não tem um arquivo MIDI? No MuseScore, use Arquivo → Exportar → MIDI. No MuseScore também dá para exportar MusicXML (Arquivo → Exportar → MusicXML): ele traz a letra, mostrada sob as notas. Ou converta uma gravação vocal em MIDI com uma ferramenta como o Basic Pitch.</li>'+
 '<li>Funciona melhor no Chrome ou no Edge. Se o navegador bloquear o microfone em um arquivo local, sirva a pasta com <code>python3 -m http.server</code> e abra <code>http://localhost:8000</code>.</li>',
 credits:'<b>Créditos do som de piano:</b> "Grand piano soundfont (Yamaha Disklavier Pro)", versão 2016-08-04, produzido por roberto@zenvoid.org para o projeto FreePats, a partir das Zenph Studios Yamaha Disklavier Pro Piano Multisamples for OLPC (gravadas pelo Dr. Mikhail Krishtal e equipe, Zenph Studios; doadas via cSounds.com / Dr. Richard Boulanger). Licenciado sob <a href="http://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">Creative Commons Atribuição 3.0</a>. As amostras usadas aqui foram cortadas, niveladas e recodificadas em MP3.',
 n_notes:'{0} notas',no_notes:'Nenhuma nota nesta parte.',track:'Faixa {0}',ch:'canal',drums:'(bateria)',demo_name:'Melodia de exemplo',wu_part:'Aquecimento',
 trackinfo:'{0} notas · {1} a {2} · {3}',phrase_opt:'{0} · {1} a {2} · {3} notas',round_opt:'Rodada {0} · {1} · {2}',
 st_ready:'Pronto. Selecione um trecho se quiser e aperte Começar.',
-err_midi:'Isto não parece ser um arquivo MIDI.',st_readfail:'Não foi possível ler esse arquivo: {0}',
+err_midi:'Isto não parece ser um arquivo MIDI.',err_mxl:'Isto não parece ser um arquivo MusicXML.',err_timewise:'Este MusicXML é "timewise"; exporte como "partwise".',err_zipcomp:'Compressão não suportada dentro do arquivo .mxl.',err_nozip:'Este navegador não abre arquivos .mxl; exporte como .musicxml sem compressão.',st_readfail:'Não foi possível ler esse arquivo: {0}',
 st_piano_ok:'Piano pronto. Carregue um arquivo MIDI ou teste a melodia de exemplo.',st_piano_bad:'Não foi possível carregar o som de piano; será usado um tom simples.',
 st_micreq:'Pedindo acesso ao microfone… procure o aviso de permissão perto da barra de endereço.',st_micready:'Microfone pronto.',
 mh_nomedia:'Este contexto do navegador não oferece microfone (endereço da página: {0}). Isso acontece quando a página é aberta de um endereço inseguro ou dentro de uma pré-visualização.',
@@ -729,7 +863,7 @@ function updateTrackInfo(){
 }
 function loadGroups(p,title){
   songTitle=title||'';parsed=p;fillTrackSel();
-  const d=pickDefault(p.groups);$('trackSel').value=d;useGroup(d);
+  const lyg=p.groups.findIndex(g=>g.hasLyrics);const d=lyg>=0?lyg:pickDefault(p.groups);$('trackSel').value=d;useGroup(d);
 }
 function useGroup(i){
   const gr=parsed.groups[i];curGroupIdx=i;
@@ -748,10 +882,27 @@ function useGroup(i){
   $('results').hidden=true;draw();
 }
 $('trackSel').addEventListener('change',()=>{if(!running)useGroup(+$('trackSel').value);});
+async function parseAnyFile(f){
+  const buf=await f.arrayBuffer(),u8=new Uint8Array(buf,0,4);
+  const tag=String.fromCharCode(u8[0],u8[1],u8[2],u8[3]);
+  const mapErr=m=>m==='This does not look like a MusicXML file.'?t('err_mxl'):/timewise/.test(m)?t('err_timewise'):m==='Unsupported zip compression.'?t('err_zipcomp'):m;
+  try{
+    if(tag==='MThd')return parseMidi(buf);
+    if(tag.slice(0,2)==='PK'){
+      if(typeof DecompressionStream==='undefined')throw new Error(t('err_nozip'));
+      return parseMusicXml(await readMxl(buf));
+    }
+    if(/\.(musicxml|xml)$/i.test(f.name)||tag[0]==='<'||tag.charCodeAt(0)===0xEF)return parseMusicXml(new TextDecoder().decode(buf));
+    return parseMidi(buf);
+  }catch(err){
+    const m=err&&err.message||String(err);
+    throw new Error(m==='This does not look like a MIDI file.'?t('err_midi'):mapErr(m));
+  }
+}
 $('file').addEventListener('change',async e=>{
   const f=e.target.files[0];if(!f)return;
-  try{loadGroups(parseMidi(await f.arrayBuffer()),f.name.replace(/\.(mid|midi)$/i,''));}
-  catch(err){const m=err&&err.message==='This does not look like a MIDI file.'?t('err_midi'):(err&&err.message||String(err));setStatusK('st_readfail',[m],'bad');}
+  try{const p=await parseAnyFile(f);loadGroups(p,(p.title||f.name.replace(/\.(mid|midi|musicxml|xml|mxl)$/i,'')));}
+  catch(err){setStatusK('st_readfail',[err&&err.message||String(err)],'bad');}
 });
 $('demoBtn').onclick=()=>{
   const seq=[[60,1],[60,1],[67,1],[67,1],[69,1],[69,1],[67,2],[65,1],[65,1],[64,1],[64,1],[62,1],[62,1],[60,2],[0,2],[67,1],[67,1],[65,1],[65,1],[64,1],[64,1],[62,2]];
@@ -794,7 +945,7 @@ function draw(){
   if(curTab!=='song'||CW<10)return;
   g.clearRect(0,0,CW,CH);g.fillStyle='#101216';g.fillRect(0,0,CW,CH);
   if(!notes.length){g.fillStyle='#9aa0a6';g.font='15px system-ui';g.textAlign='center';g.fillText(t('canvas_empty'),CW/2,CH/2);g.textAlign='left';return;}
-  const {plotW,playX,pps}=geo();const top=22,bottom=8;
+  const {plotW,playX,pps}=geo();const hasLyr=notes.some(n=>n.lyric);const top=22,bottom=hasLyr?28:8;
   const T=running?curT:viewT;
   const tr=+$('transpose').value||0;
   let lo=1e9,hi=-1e9;notes.forEach(n=>{lo=Math.min(lo,n.midi);hi=Math.max(hi,n.midi);});
@@ -854,6 +1005,23 @@ function draw(){
     g.fillStyle=p.c;g.beginPath();g.arc(x,yOf(p.m),3,0,6.2832);g.fill();
   }
   g.restore();
+  if(hasLyr){
+    const ly=CH-bottom+4,lh=bottom-6;
+    g.fillStyle='#171a20';g.fillRect(LEFT,ly,plotW,lh);
+    g.save();g.beginPath();g.rect(LEFT,ly,plotW,lh);g.clip();
+    g.font='600 13px system-ui';g.textBaseline='middle';
+    const li=[];for(let i=0;i<notes.length;i++)if(notes[i].lyric)li.push(i);
+    for(let k=0;k<li.length;k++){
+      const i=li[k],x0=X(notes[i].t0);if(x0>CW)break;
+      const nx=k+1<li.length?X(notes[li[k+1]].t0):CW+200;
+      if(nx<LEFT)continue;
+      g.save();g.beginPath();g.rect(x0,ly,Math.max(0,nx-x0-2),lh);g.clip();
+      g.fillStyle=i===idxNow?'#ffffff':'#9aa0a6';
+      g.fillText(notes[i].lyric,x0+2,ly+lh/2+1);
+      g.restore();
+    }
+    g.restore();
+  }
   if(running){
     g.strokeStyle='#e8eaed';g.globalAlpha=.6;g.beginPath();g.moveTo(playX,top-4);g.lineTo(playX,CH-bottom);g.stroke();g.globalAlpha=1;
     if(pass&&actx.currentTime<pass.startCtx){
