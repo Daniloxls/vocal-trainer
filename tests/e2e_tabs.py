@@ -1,0 +1,68 @@
+import asyncio, json, pathlib
+HERE=pathlib.Path(__file__).resolve().parent
+PAGE=(HERE.parent/'dist'/'vocal-pitch-trainer.html').as_uri()
+WAV=str(HERE/'fixtures'/'c4.wav')
+OUT=HERE/'out';OUT.mkdir(exist_ok=True)
+from playwright.async_api import async_playwright
+async def main():
+    async with async_playwright() as p:
+        b=await p.chromium.launch(channel='chrome',headless=True,args=['--no-sandbox','--use-fake-ui-for-media-stream','--use-fake-device-for-media-stream','--use-file-for-fake-audio-capture='+WAV,'--autoplay-policy=no-user-gesture-required'])
+        ctx=await b.new_context(viewport={'width':1100,'height':1000},accept_downloads=True)
+        pg=await ctx.new_page()
+        errs=[];pg.on('pageerror',lambda e:errs.append('PAGEERR '+str(e)));pg.on('console',lambda m:errs.append(m.text) if m.type=='error' else None)
+        await pg.goto(PAGE)
+        await pg.wait_for_function('pianoSamples.length>0',timeout=20000)
+        print('tabs:',await pg.eval_on_selector_all('#tabs .tab','e=>e.map(x=>x.textContent)'))
+        # ---- range
+        await pg.click('#tabBtn-range'); await pg.wait_for_timeout(300)
+        await pg.screenshot(path=str(OUT/'t_range0.png'))
+        await pg.click('#rgStart1'); await pg.wait_for_timeout(3000)
+        print('range live:',await pg.inner_text('#rgLow'),await pg.inner_text('#rgNow'),await pg.inner_text('#rgHigh'))
+        await pg.screenshot(path=str(OUT/'t_range1.png'))
+        await pg.click('#rgDone'); await pg.wait_for_timeout(300)
+        print('range result:',(await pg.inner_text('#rgResult')).replace('\n',' | '))
+        await pg.click('#rgSave'); await pg.wait_for_timeout(200)
+        print('saved:',await pg.evaluate("localStorage.getItem('vpt-range')"))
+        print((await pg.inner_text('#rgSaved')).replace('\n',' | '))
+        # ---- fit on songs tab
+        await pg.click('#tabBtn-song'); await pg.click('#demoBtn'); await pg.wait_for_timeout(200)
+        print('fit:',await pg.inner_text('#fitInfo'))
+        # ---- warm-up
+        await pg.click('#tabBtn-warm')
+        await pg.select_option('#wuLow','57'); await pg.select_option('#wuHigh','72')
+        for cb in await pg.query_selector_all('#wuEx input'):
+            v=await cb.get_attribute('value'); await cb.set_checked(v in ('desc','hold'))
+        await pg.select_option('#wuDir','up'); await pg.fill('#wuBpm','140'); await pg.select_option('#wuStep','2')
+        await pg.dispatch_event('#wuBpm','change')
+        print('estimate:',await pg.inner_text('#wuEstimate'))
+        await pg.screenshot(path=str(OUT/'t_warm.png'),full_page=True)
+        await pg.click('#wuPrepare'); await pg.wait_for_timeout(300)
+        print('part:',await pg.inner_text('#trackSel option:checked'),'|',await pg.inner_text('#trackInfo'),'|',await pg.inner_text('#status'))
+        print('phrases:',await pg.eval_on_selector_all('#phraseSel option','els=>els.map(e=>e.textContent)'))
+        print('opts reset:',await pg.evaluate("[$('ignoreOct').checked,$('transpose').value]"), 'fit hidden:',await pg.evaluate("$('fitInfo').hidden"))
+        await pg.click('#startBtn'); await pg.wait_for_timeout(6000); await pg.screenshot(path=str(OUT/'t_warm_run.png'))
+        await pg.wait_for_selector('#results:not([hidden])',timeout=60000)
+        print((await pg.inner_text('#results'))[:900])
+        await pg.screenshot(path=str(OUT/'t_warm_res.png'),full_page=True)
+        # ---- log
+        await pg.click('#tabBtn-log'); await pg.wait_for_timeout(300)
+        print('log summary:',(await pg.inner_text('#lgSummary')).replace('\n',' '))
+        print('log table:',(await pg.inner_text('#lgTable')).replace('\n',' | ')[:300])
+        await pg.screenshot(path=str(OUT/'t_log.png'),full_page=True)
+        async with pg.expect_download() as dl: await pg.click('#lgExport')
+        d=await dl.value; path=await d.path(); print('export keys:',list(json.load(open(path)).keys()))
+        await pg.set_input_files('#lgImport',path); await pg.wait_for_timeout(300)
+        print('import:',await pg.inner_text('#lgStatus'))
+        # ---- echo generation sanity
+        await pg.click('#tabBtn-warm'); await pg.check('#wuEcho'); await pg.dispatch_event('#wuEcho','change')
+        print('echo estimate:',await pg.inner_text('#wuEstimate'))
+        print('echo modes:',await pg.evaluate("(()=>{const o=wuOpts();const g=genWarm(o);const c={};g.notes.forEach(n=>{c[n.mode||'sing']=(c[n.mode||'sing']||0)+1});return c})()"))
+        # ---- pt
+        await pg.select_option('#lang','pt'); await pg.wait_for_timeout(200)
+        print('pt tabs:',await pg.eval_on_selector_all('#tabs .tab','e=>e.map(x=>x.textContent)'), await pg.inner_text('#wuEstimate'))
+        await pg.click('#tabBtn-song'); print('pt fit/part:',await pg.inner_text('#trackSel option:checked'))
+        await pg.set_viewport_size({'width':390,'height':844}); await pg.wait_for_timeout(300)
+        await pg.screenshot(path=str(OUT/'t_mobile.png'))
+        print('errors',errs)
+        await b.close()
+asyncio.run(main())

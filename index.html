@@ -70,6 +70,7 @@ h3{font-size:13px;color:var(--mut);margin:14px 0 6px;font-weight:600}
 details{font-size:13.5px;color:var(--mut)}
 details summary{cursor:pointer;color:var(--fg)}
 details a{color:var(--acc)}
+kbd{background:#12151a;border:1px solid var(--line);border-radius:4px;padding:0 5px;font:12px ui-monospace,monospace;color:var(--fg)}
 @media(max-width:640px){.live .v{font-size:20px}canvas{height:300px}canvas.strip{height:110px}canvas.chart{height:170px}}
 </style>
 </head>
@@ -141,6 +142,12 @@ details a{color:var(--acc)}
   <div class="row" style="margin-top:8px">
     <button class="small" id="prevBtn" data-i18n-title="back4">◀ 4 s</button>
     <button class="small" id="nextBtn" data-i18n-title="fwd4">4 s ▶</button>
+    <span class="dim">|</span>
+    <button class="small" id="zTimeOut" data-i18n-title="zt_out">↔ −</button>
+    <button class="small" id="zTimeIn" data-i18n-title="zt_in">↔ +</button>
+    <button class="small" id="zPitchOut" data-i18n-title="zp_out">↕ −</button>
+    <button class="small" id="zPitchIn" data-i18n-title="zp_in">↕ +</button>
+    <button class="small" id="zReset" data-i18n-title="z_reset">⟲</button>
   </div>
   <div class="live">
     <div><div class="k" data-i18n="target"></div><div class="v" id="tgtName">—</div></div>
@@ -394,7 +401,8 @@ guide_piano:'Piano guide',volume:'Volume',octave:'Octave',oct_lower:'−1 (lower
 headphones:'Use headphones with the piano on, or the microphone will hear it.',
 from:'From',to:'To',to_ph:'end',phrase:'Phrase',whole:'Whole song',loop:'Loop section',gap:'Pause between loops',snap:'Snap to notes',
 snap_tip:"Snap the section's edges to the nearest note start and end.",
-hint:'Drag across the piano roll to select a section. Click to set where to start. Scroll or use the arrows to move around.',
+hint:'Drag across the piano roll to select a section. Click to set where to start. Scroll or use the arrows to move around. Ctrl + wheel, or pinch, zooms time. Shift + wheel zooms pitch.',
+zt_in:'Zoom in (time)',zt_out:'Zoom out (time)',zp_in:'Zoom in (pitch)',zp_out:'Zoom out (pitch)',z_reset:'Reset zoom',
 back4:'Scroll back 4 seconds',fwd4:'Scroll forward 4 seconds',
 target:'Target note',singing:'You are singing',deviation:'Deviation',m_flat:'flat',m_in:'in tune',m_sharp:'sharp',mic_level:'Microphone level',
 start:'● Start',stop:'■ Stop and score',
@@ -405,6 +413,7 @@ tips:'<li>The piano roll shows the target notes as bars. Your voice is drawn as 
 '<li>With looping you get a score for each pass, so you can see whether you are improving.</li>'+
 '<li>A note is scored only after a short grace period at its start (0.25 s), so a slow attack isn\'t penalised. "Mic delay" shifts the comparison to account for input latency.</li>'+
 '<li>With "Ignore octave" on, singing the same note in another octave counts as correct. Turn it off to be strict, or use Transpose to move the whole part by semitones.</li>'+
+'<li><b>Keyboard shortcuts</b> (Songs tab): <kbd>Space</kbd> start / stop and score, <kbd>Esc</kbd> stop, <kbd>L</kbd> loop, <kbd>M</kbd> mute the piano guide, <kbd>←</kbd> <kbd>→</kbd> scroll (with Shift, a bigger step), <kbd>[</kbd> and <kbd>]</kbd> set the section start and end at the white line, <kbd>+</kbd> <kbd>−</kbd> zoom time, <kbd>↑</kbd> <kbd>↓</kbd> zoom pitch (with Alt, move up or down), <kbd>0</kbd> reset zoom. They are off while you type in a field.</li>'+
 '<li><b>My range</b> measures your comfortable and extended range and suggests how to transpose each song. <b>Warm-up</b> builds a routine inside your range and plays it in the Songs tab. <b>Log</b> keeps your practice history on this device.</li>'+
 '<li>Don\'t have a MIDI file? In MuseScore, use File → Export → MIDI. Or convert a vocal recording to MIDI with a tool such as Basic Pitch.</li>'+
 '<li>Works best in Chrome or Edge. If the browser blocks the microphone on a local file, serve the folder with <code>python3 -m http.server</code> and open <code>http://localhost:8000</code>.</li>',
@@ -489,7 +498,8 @@ guide_piano:'Piano de guia',volume:'Volume',octave:'Oitava',oct_lower:'−1 (mai
 headphones:'Use fones de ouvido com o piano ligado, ou o microfone vai captá-lo.',
 from:'De',to:'Até',to_ph:'fim',phrase:'Frase',whole:'Música toda',loop:'Repetir trecho',gap:'Pausa entre repetições',snap:'Ajustar às notas',
 snap_tip:'Ajusta as bordas do trecho para o início e o fim da nota mais próxima.',
-hint:'Arraste sobre o piano roll para selecionar um trecho. Clique para definir onde começar. Role a roda do mouse ou use as setas para navegar.',
+hint:'Arraste sobre o piano roll para selecionar um trecho. Clique para definir onde começar. Role a roda do mouse ou use as setas para navegar. Ctrl + roda, ou pinça, dá zoom no tempo. Shift + roda dá zoom nas notas.',
+zt_in:'Aproximar (tempo)',zt_out:'Afastar (tempo)',zp_in:'Aproximar (notas)',zp_out:'Afastar (notas)',z_reset:'Restaurar zoom',
 back4:'Voltar 4 segundos',fwd4:'Avançar 4 segundos',
 target:'Nota alvo',singing:'Você está cantando',deviation:'Desvio',m_flat:'abaixo',m_in:'afinado',m_sharp:'acima',mic_level:'Nível do microfone',
 start:'● Começar',stop:'■ Parar e pontuar',
@@ -500,6 +510,7 @@ tips:'<li>O piano roll mostra as notas-alvo como barras. Sua voz aparece como po
 '<li>Com a repetição você recebe uma pontuação por passada, para ver se está melhorando.</li>'+
 '<li>Uma nota só é pontuada depois de uma pequena carência no início (0,25 s), então um ataque lento não é penalizado. "Atraso do mic" ajusta a comparação para compensar a latência de entrada.</li>'+
 '<li>Com "Ignorar oitava" ligado, cantar a mesma nota em outra oitava conta como correto. Desligue para ser rigoroso ou use Transpor para mover a parte inteira em semitons.</li>'+
+'<li><b>Atalhos de teclado</b> (aba Músicas): <kbd>Espaço</kbd> começar / parar e pontuar, <kbd>Esc</kbd> parar, <kbd>L</kbd> repetir, <kbd>M</kbd> silenciar o piano guia, <kbd>←</kbd> <kbd>→</kbd> rolar (com Shift, passo maior), <kbd>[</kbd> e <kbd>]</kbd> definem o início e o fim do trecho na linha branca, <kbd>+</kbd> <kbd>−</kbd> zoom no tempo, <kbd>↑</kbd> <kbd>↓</kbd> zoom nas notas (com Alt, sobe ou desce), <kbd>0</kbd> restaura o zoom. Ficam desligados enquanto você digita em um campo.</li>'+
 '<li><b>Meu range</b> mede sua extensão confortável e estendida e sugere como transpor cada música. <b>Aquecimento</b> monta uma rotina dentro do seu range e toca na aba Músicas. <b>Registro</b> guarda seu histórico de prática neste aparelho.</li>'+
 '<li>Não tem um arquivo MIDI? No MuseScore, use Arquivo → Exportar → MIDI. Ou converta uma gravação vocal em MIDI com uma ferramenta como o Basic Pitch.</li>'+
 '<li>Funciona melhor no Chrome ou no Edge. Se o navegador bloquear o microfone em um arquivo local, sirva a pasta com <code>python3 -m http.server</code> e abra <code>http://localhost:8000</code>.</li>',
@@ -587,7 +598,7 @@ const noteName=m=>{const r=Math.round(m);return NAMES[notation][((r%12)+12)%12]+
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 const ftom=f=>69+12*Math.log2(f/440);
 const fmtT=s=>{s=Math.max(0,s);const m=Math.floor(s/60);const r=m+':'+(s-m*60).toFixed(1).padStart(4,'0');return lang==='pt'?r.replace('.',','):r;};
-const LEFT=56, SPAN=8;
+const LEFT=56; let SPAN=8, pitchZ=1, vOff=0;
 
 let parsed=null, notes=[], phrases=[], running=false, endT=0, micReady=false, lastStatus=null, lastResult=null;
 let curGroupIdx=0, songTitle='', curTitle='', prevOpts=null, runStartMs=0;
@@ -732,7 +743,7 @@ function useGroup(i){
   }
   lastResult=null;
   if(notes.length)endT=notes[notes.length-1].t1;
-  trail=[];updateTrackInfo();buildPhrases();setSection(0,null);viewT=-0.5;updateFit();
+  trail=[];pitchZ=1;vOff=0;updateTrackInfo();buildPhrases();setSection(0,null);viewT=-0.5;updateFit();
   if(notes.length)setStatusK(gr.generated?'wu_ready':'st_ready');
   $('results').hidden=true;draw();
 }
@@ -789,6 +800,11 @@ function draw(){
   let lo=1e9,hi=-1e9;notes.forEach(n=>{lo=Math.min(lo,n.midi);hi=Math.max(hi,n.midi);});
   lo+=tr-2;hi+=tr+2;
   if(hi-lo<11){const c=(hi+lo)/2;lo=Math.floor(c-6);hi=lo+12;}
+  if(pitchZ>1){
+    const vis=Math.max(7,Math.round((hi-lo+1)/pitchZ));
+    const ctr=(running&&lastRef!==null)?lastRef:(lo+hi)/2+vOff;
+    lo=Math.round(ctr-vis/2);hi=lo+vis-1;
+  }
   const rows=hi-lo+1,rowH=(CH-top-bottom)/rows;
   const yOf=m=>top+(hi+0.5-m)*rowH;
   const X=tt=>playX+(tt-T)*pps;
@@ -820,6 +836,7 @@ function draw(){
     g.setLineDash([]);
   }
   const idxNow=running&&pass&&actx.currentTime>=pass.startCtx?targetIndex(curT-(+$('lat').value/1000)*rate):-1;
+  g.save();g.beginPath();g.rect(LEFT,top-4,plotW,CH-top-bottom+4);g.clip();
   for(let i=0;i<notes.length;i++){
     const n=notes[i];const x0=X(n.t0),x1=X(n.t1);
     if(x1<LEFT||x0>CW)continue;
@@ -836,6 +853,7 @@ function draw(){
     const x=X(p.t);if(x<LEFT||x>CW)continue;
     g.fillStyle=p.c;g.beginPath();g.arc(x,yOf(p.m),3,0,6.2832);g.fill();
   }
+  g.restore();
   if(running){
     g.strokeStyle='#e8eaed';g.globalAlpha=.6;g.beginPath();g.moveTo(playX,top-4);g.lineTo(playX,CH-bottom);g.stroke();g.globalAlpha=1;
     if(pass&&actx.currentTime<pass.startCtx){
@@ -848,30 +866,100 @@ function draw(){
   }
 }
 let drag=null;
+const ptrs=new Map();let pinch=null;
 const px=e=>e.clientX-cv.getBoundingClientRect().left;
+function zoomTime(f,anchorX){
+  const q=geo(),ax=anchorX===undefined?q.playX:anchorX,T=running?curT:viewT,at=xToT(ax,T);
+  SPAN=Math.max(2,Math.min(40,SPAN*f));
+  const q2=geo();if(!running)viewT=at-(ax-q2.playX)/q2.pps;
+  draw();
+}
+function zoomPitch(dir){
+  pitchZ=Math.max(1,Math.min(4,pitchZ*(dir>0?1.35:1/1.35)));
+  if(pitchZ<1.05){pitchZ=1;vOff=0;}
+  draw();
+}
+function panPitch(d){if(pitchZ>1){vOff=Math.max(-30,Math.min(30,vOff+d));draw();}}
+function resetZoom(){SPAN=8;pitchZ=1;vOff=0;draw();}
 cv.addEventListener('pointerdown',e=>{
-  if(running||!notes.length)return;
+  if(!notes.length)return;
+  ptrs.set(e.pointerId,{x:px(e),y:e.clientY});
+  if(ptrs.size===2){
+    const [p1,p2]=[...ptrs.values()];
+    pinch={d:Math.abs(p1.x-p2.x)||1,span:SPAN};drag=null;dragSel=null;return;
+  }
+  if(running)return;
   cv.setPointerCapture(e.pointerId);const x=px(e);
   drag={x0:x,t0:xToT(x,viewT),vt:viewT,moved:false};
 });
 cv.addEventListener('pointermove',e=>{
+  if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:px(e),y:e.clientY});
+  if(pinch&&ptrs.size>=2){
+    const [p1,p2]=[...ptrs.values()];const d=Math.abs(p1.x-p2.x)||1;
+    const want=Math.max(2,Math.min(40,pinch.span*pinch.d/d));
+    zoomTime(want/SPAN,(p1.x+p2.x)/2);return;
+  }
   if(!drag)return;const x=px(e);
   if(Math.abs(x-drag.x0)>4)drag.moved=true;
   if(drag.moved){const t1=xToT(x,drag.vt);dragSel={a:Math.max(0,Math.min(drag.t0,t1)),b:Math.max(drag.t0,t1)};draw();}
 });
-cv.addEventListener('pointerup',e=>{
+function ptrEnd(e,cancel){
+  ptrs.delete(e.pointerId);
+  if(pinch){if(ptrs.size<2)pinch=null;drag=null;dragSel=null;draw();return;}
   if(!drag)return;
-  if(drag.moved&&dragSel){const a=snapA(dragSel.a),b=snapB(dragSel.b);dragSel=null;setSection(a,b);}
-  else{dragSel=null;const a=snapA(drag.t0);setSection(a,(secB!==null&&secB>a+0.2)?secB:null);}
+  if(!cancel){
+    if(drag.moved&&dragSel){const a=snapA(dragSel.a),b=snapB(dragSel.b);dragSel=null;setSection(a,b);}
+    else{dragSel=null;const a=snapA(drag.t0);setSection(a,(secB!==null&&secB>a+0.2)?secB:null);}
+  }else dragSel=null;
   drag=null;draw();
-});
-cv.addEventListener('pointercancel',()=>{drag=null;dragSel=null;draw();});
+}
+cv.addEventListener('pointerup',e=>ptrEnd(e,false));
+cv.addEventListener('pointercancel',e=>ptrEnd(e,true));
 cv.addEventListener('wheel',e=>{
-  if(running)return;e.preventDefault();
+  e.preventDefault();
+  const dy=e.deltaY||e.deltaX;
+  if(e.ctrlKey||e.metaKey){zoomTime(dy>0?1.12:1/1.12,px(e));return;}
+  if(e.shiftKey){zoomPitch(dy>0?-1:1);return;}
+  if(e.altKey){panPitch(dy>0?-1:1);return;}
+  if(running)return;
   viewT=Math.max(-2,viewT+(e.deltaY+e.deltaX)/geo().pps*0.8);draw();
 },{passive:false});
+$('zTimeIn').onclick=()=>zoomTime(1/1.3);
+$('zTimeOut').onclick=()=>zoomTime(1.3);
+$('zPitchIn').onclick=()=>zoomPitch(1);
+$('zPitchOut').onclick=()=>zoomPitch(-1);
+$('zReset').onclick=resetZoom;
 $('prevBtn').onclick=()=>{if(!running){viewT=Math.max(-2,viewT-4);draw();}};
 $('nextBtn').onclick=()=>{if(!running){viewT+=4;draw();}};
+
+/* ---------- keyboard shortcuts ---------- */
+document.querySelectorAll('#tab-song input,#tab-song select').forEach(el=>el.addEventListener('change',()=>{
+  if(el.type!=='number'&&el.type!=='text'&&el.type!=='file')el.blur();
+}));
+document.addEventListener('keydown',e=>{
+  if(curTab!=='song'||e.ctrlKey||e.metaKey)return;
+  const tg=e.target,tag=tg.tagName;
+  if(tag==='INPUT'||tag==='SELECT'||tag==='TEXTAREA'){if(e.key==='Escape')tg.blur();return;}
+  const k=e.key;let used=true;
+  if(k===' '){
+    if(running)finish(false);else if(!$('startBtn').disabled)start();
+  }else if(k==='Escape'){if(running)finish(false);}
+  else if(k==='l'||k==='L'){$('loopOn').checked=!$('loopOn').checked;}
+  else if(k==='m'||k==='M'){$('guide').checked=!$('guide').checked;$('guide').dispatchEvent(new Event('change'));}
+  else if(k==='ArrowLeft'||k==='ArrowRight'){
+    if(!running){viewT=Math.max(-2,viewT+(k==='ArrowRight'?1:-1)*(e.shiftKey?8:2));draw();}
+  }
+  else if(k==='ArrowUp'||k==='ArrowDown'){
+    if(e.altKey)panPitch(k==='ArrowUp'?2:-2);else zoomPitch(k==='ArrowUp'?1:-1);
+  }
+  else if(k==='+'||k==='='){zoomTime(1/1.25);}
+  else if(k==='-'||k==='_'){zoomTime(1.25);}
+  else if(k==='0'){resetZoom();}
+  else if(k==='['){if(!running&&notes.length){const a=snapA(viewT);setSection(a,(secB!==null&&secB>a+0.2)?secB:null);}}
+  else if(k===']'){if(!running&&notes.length){const b=snapB(viewT);if(b>secA+0.2)setSection(secA,b);}}
+  else used=false;
+  if(used){e.preventDefault();if(tag==='BUTTON')tg.blur();}
+});
 
 /* ---------- audio: context, piano, clicks ---------- */
 function ensureCtx(){

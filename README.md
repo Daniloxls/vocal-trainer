@@ -1,19 +1,42 @@
 # Vocal Pitch Trainer
 
-Treinador vocal de afinação que roda direto no navegador, em um único arquivo HTML. Sem instalação e sem servidor.
+Treinador de afinação vocal em **um único arquivo HTML**, sem dependências, pensado para teatro musical.
+Carrega a melodia em MIDI, toca um piano de guia, escuta o microfone e mostra em tempo real se cada nota está afinada.
+Tudo roda no navegador; nada é enviado a lugar nenhum. Interface em português e inglês, com notas em letras ou dó-ré-mi.
 
-**Acesse:** https://daniloxls.github.io/vocal-trainer/
+**Abas:** Músicas (piano roll, trechos, loop com pausa, transposição, zoom, atalhos) · Meu range · Aquecimento guiado · Registro de prática.
 
-## Como usar
+## Usar
 
-1. Abra o link acima (de preferência no computador ou no celular, com Chrome, Edge, Firefox ou Safari).
-2. Permita o acesso ao microfone quando o navegador pedir.
-3. Cante ou assobie e acompanhe a afinação em tempo real.
+**Online:** https://daniloxls.github.io/vocal-trainer/ (GitHub Pages serve o `index.html` da raiz, que é cópia do build).
 
-## Rodar localmente
+Abra `dist/vocal-pitch-trainer.html` no Chrome ou no Edge. O microfone exige contexto seguro: `https://`, `http://localhost` ou, em muitos casos, o arquivo aberto direto.
+Sem funcionar, sirva a pasta: `python3 -m http.server 8000` e abra `http://localhost:8000/dist/`.
+Para o celular, publique via GitHub Pages (`https://` libera o microfone).
 
-Baixe o `index.html` e abra no navegador.
+## Desenvolver
+
+```
+python3 build.py          # monta dist/vocal-pitch-trainer.html e copia para index.html
+node tests/core.test.js   # testa o parser de MIDI
+pip install playwright && playwright install chrome
+python3 tests/make_c4.py  # gera o microfone falso (tom de Dó4)
+python3 tests/e2e_tabs.py
+python3 tests/e2e_shortcuts.py
+```
+
+Os testes abrem o Chrome com um microfone falso que canta sempre Dó4, então as pontuações de afinação ficam baixas de propósito; eles verificam o fluxo, não a voz.
 
 ## Estrutura
 
-- `index.html`: o aplicativo inteiro.
+| Caminho | O que é |
+|---|---|
+| `src/trainer.template.html` | Interface, textos (PT/EN), todas as abas e a lógica de treino |
+| `src/core.js` | Parser de MIDI, `monophonize`, `pickDefault`, `noteAt`, detector de pitch YIN |
+| `assets/piano.json` | 22 amostras de piano (MP3 em base64, afinadas) inseridas no HTML na montagem |
+| `assets/PIANO-LICENSE.txt` | Licença do soundfont (CC BY 3.0). Os créditos também aparecem na página |
+| `tools/` | Scripts para regenerar as amostras a partir do `.sf2` (não incluído, 118 MB) |
+| `build.py` | Junta template + core + piano num único HTML |
+| `tests/` | Teste do parser e testes de ponta a ponta com Playwright |
+
+O HTML em `dist/` e o `index.html` da raiz são gerados: edite sempre `src/` e rode `build.py`.
