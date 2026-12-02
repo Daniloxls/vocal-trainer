@@ -134,6 +134,16 @@ kbd{background:#12151a;border:1px solid var(--line);border-radius:4px;padding:0 
     <label data-i18n-title="backing_tip"><input type="checkbox" id="backing" checked> <span data-i18n="backing"></span></label>
     <span id="guideWarn" class="warn" data-i18n="headphones"></span>
   </div>
+  <div class="row" id="refRow">
+    <span class="sec" data-i18n="sec_ref"></span>
+    <input type="file" id="refFile" accept="audio/*,.mp3,.wav,.m4a,.ogg" data-i18n-title="ref_load_tip">
+    <button class="small" id="refClear" hidden data-i18n="ref_clear"></button>
+    <label data-i18n-title="ref_show_tip"><input type="checkbox" id="refShow" checked> <span data-i18n="ref_show"></span></label>
+    <label data-i18n-title="ref_play_tip"><input type="checkbox" id="refPlay"> <span data-i18n="ref_play"></span></label>
+    <label data-i18n-title="ref_off_tip"><span data-i18n="ref_off"></span> <input type="number" id="refOff" value="0" step="0.05" min="-30" max="30"> s</label>
+    <label data-i18n-title="rec_tip"><input type="checkbox" id="recOn" checked> <span data-i18n="rec_on"></span></label>
+    <span id="refInfo" class="dim"></span>
+  </div>
   <details id="mixer" hidden>
     <summary data-i18n="mixer_title"></summary>
     <div id="mixRows"></div>
@@ -180,6 +190,9 @@ kbd{background:#12151a;border:1px solid var(--line);border-radius:4px;padding:0 
 </div>
 
 <div class="panel" id="results" hidden></div>
+<div class="panel" id="recPanel" hidden>
+  <div class="row"><b data-i18n="rec_title"></b> <audio id="recAudio" controls style="max-width:100%"></audio> <a id="recDl" class="dim" data-i18n="rec_dl"></a></div>
+</div>
 </section>
 
 <!-- ================= RANGE ================= -->
@@ -546,7 +559,7 @@ sec_sound:'Sound',sec_guide:'Guide',sec_section:'Section',
 transpose:'Transpose',semitones:'semitones',ignore_oct:'Ignore octave',
 ignore_tip:'Counts the note as correct even if you sing it an octave higher or lower. Useful if the part is written for a different voice type.',
 tempo:'Tempo',tolerance:'Tolerance',mic_delay:'Mic delay',
-guide_piano:'Piano guide',backing:'Backing',backing_tip:'Play the other tracks of the file as accompaniment',mixer_title:'Mixer (accompaniment tracks)',mixer_note:'Only piano samples exist, so strings, bass and drums are simple synthesized sounds. M = mute, S = solo.',mix_you:'{0} (your part)',mix_m:'M',mix_s:'S',inst_auto:'Auto',inst_piano:'Piano',inst_pad:'Strings / pad',inst_bass:'Bass',inst_drums:'Drums',inst_off:'Off',volume:'Volume',octave:'Octave',oct_lower:'−1 (lower)',oct_asis:'as written',oct_higher:'+1 (higher)',clicks:'Count-in clicks',
+guide_piano:'Piano guide',sec_ref:'Original voice',ref_load_tip:'Audio with only the original voice (MP3, WAV...). Its pitch is traced over the piano roll.',ref_clear:'Remove',ref_show:'Show contour',ref_show_tip:'Draw the original voice pitch line (orange)',ref_play:'Play original',ref_play_tip:'Play the original voice with the guide (only at 100% tempo and no transposition)',ref_off:'Offset',ref_off_tip:'Shift the original recording in time to line it up with the notes',rec_on:'Record my voice',rec_tip:'Record the microphone during the run so you can listen back',ref_busy:'Analyzing the original voice… {0}%',ref_ready:'Original voice traced ({0} s sung).',ref_fail:'Could not read that audio: {0}',rec_title:'Your last recording',rec_dl:'Download',backing:'Backing',backing_tip:'Play the other tracks of the file as accompaniment',mixer_title:'Mixer (accompaniment tracks)',mixer_note:'Only piano samples exist, so strings, bass and drums are simple synthesized sounds. M = mute, S = solo.',mix_you:'{0} (your part)',mix_m:'M',mix_s:'S',inst_auto:'Auto',inst_piano:'Piano',inst_pad:'Strings / pad',inst_bass:'Bass',inst_drums:'Drums',inst_off:'Off',volume:'Volume',octave:'Octave',oct_lower:'−1 (lower)',oct_asis:'as written',oct_higher:'+1 (higher)',clicks:'Count-in clicks',
 headphones:'Use headphones with the piano on, or the microphone will hear it.',
 from:'From',to:'To',to_ph:'end',phrase:'Phrase',whole:'Whole song',loop:'Loop section',gap:'Pause between loops',snap:'Snap to notes',
 snap_tip:"Snap the section's edges to the nearest note start and end.",
@@ -643,7 +656,7 @@ sec_sound:'Som',sec_guide:'Guia',sec_section:'Trecho',
 transpose:'Transpor',semitones:'semitons',ignore_oct:'Ignorar oitava',
 ignore_tip:'Considera a nota correta mesmo que você cante uma oitava acima ou abaixo. Útil se a parte foi escrita para outro tipo de voz.',
 tempo:'Andamento',tolerance:'Tolerância',mic_delay:'Atraso do mic',
-guide_piano:'Piano de guia',backing:'Acompanhamento',backing_tip:'Toca as outras faixas do arquivo como acompanhamento',mixer_title:'Mixer (faixas de acompanhamento)',mixer_note:'Só há amostras de piano; cordas, baixo e bateria são sons sintetizados simples. M = mudo, S = solo.',mix_you:'{0} (sua parte)',mix_m:'M',mix_s:'S',inst_auto:'Auto',inst_piano:'Piano',inst_pad:'Cordas / pad',inst_bass:'Baixo',inst_drums:'Bateria',inst_off:'Desligado',volume:'Volume',octave:'Oitava',oct_lower:'−1 (mais grave)',oct_asis:'como escrito',oct_higher:'+1 (mais agudo)',clicks:'Cliques de contagem',
+guide_piano:'Piano de guia',sec_ref:'Voz original',ref_load_tip:'Áudio só com a voz original (MP3, WAV...). A afinação dela é traçada sobre o piano roll.',ref_clear:'Remover',ref_show:'Mostrar contorno',ref_show_tip:'Desenha a linha de afinação da voz original (laranja)',ref_play:'Tocar original',ref_play_tip:'Toca a voz original junto com o guia (só com andamento 100% e sem transposição)',ref_off:'Deslocamento',ref_off_tip:'Desloca a gravação original no tempo para alinhar com as notas',rec_on:'Gravar minha voz',rec_tip:'Grava o microfone durante a execução para você ouvir depois',ref_busy:'Analisando a voz original… {0}%',ref_ready:'Voz original traçada ({0} s cantados).',ref_fail:'Não foi possível ler esse áudio: {0}',rec_title:'Sua última gravação',rec_dl:'Baixar',backing:'Acompanhamento',backing_tip:'Toca as outras faixas do arquivo como acompanhamento',mixer_title:'Mixer (faixas de acompanhamento)',mixer_note:'Só há amostras de piano; cordas, baixo e bateria são sons sintetizados simples. M = mudo, S = solo.',mix_you:'{0} (sua parte)',mix_m:'M',mix_s:'S',inst_auto:'Auto',inst_piano:'Piano',inst_pad:'Cordas / pad',inst_bass:'Baixo',inst_drums:'Bateria',inst_off:'Desligado',volume:'Volume',octave:'Oitava',oct_lower:'−1 (mais grave)',oct_asis:'como escrito',oct_higher:'+1 (mais agudo)',clicks:'Cliques de contagem',
 headphones:'Use fones de ouvido com o piano ligado, ou o microfone vai captá-lo.',
 from:'De',to:'Até',to_ph:'fim',phrase:'Frase',whole:'Música toda',loop:'Repetir trecho',gap:'Pausa entre repetições',snap:'Ajustar às notas',
 snap_tip:'Ajusta as bordas do trecho para o início e o fim da nota mais próxima.',
@@ -877,7 +890,7 @@ function updateTrackInfo(){
   $('trackInfo').textContent=t('trackinfo',notes.filter(n=>n.mode!=='listen').length,noteName(lo),noteName(hi),fmtT(endT));
 }
 function loadGroups(p,title){
-  songTitle=title||'';parsed=p;resetMix();fillTrackSel();
+  songTitle=title||'';parsed=p;resetMix();clearRef();fillTrackSel();
   const lyg=p.groups.findIndex(g=>g.hasLyrics);const d=lyg>=0?lyg:pickDefault(p.groups);$('trackSel').value=d;useGroup(d);
 }
 function useGroup(i){
@@ -890,7 +903,7 @@ function useGroup(i){
     if(prevOpts){$('ignoreOct').checked=prevOpts.ign;$('transpose').value=prevOpts.tr;prevOpts=null;}
     notes=monophonize(gr.notes);curTitle=songTitle;
   }
-  lastResult=null;buildMixer();
+  lastResult=null;buildMixer();$('recPanel').hidden=true;
   if(notes.length)endT=notes[notes.length-1].t1;
   trail=[];pitchZ=1;vOff=0;updateTrackInfo();buildPhrases();setSection(0,null);viewT=-0.5;updateFit();
   if(notes.length)setStatusK(gr.generated?'wu_ready':'st_ready');
@@ -1015,6 +1028,7 @@ function draw(){
     if(listen){g.strokeStyle='rgba(160,170,190,.7)';g.setLineDash([3,3]);g.stroke();g.setLineDash([]);}
     else if(i===idxNow){g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.lineWidth=1;}
   }
+  drawRef(T,X,yOf,tr,t0v,t1v);
   for(const p of trail){
     const x=X(p.t);if(x<LEFT||x>CW)continue;
     g.fillStyle=p.c;g.beginPath();g.arc(x,yOf(p.m),3,0,6.2832);g.fill();
@@ -1328,6 +1342,108 @@ function buildMixer(){
   applyBuses();
 }
 
+/* ---------- original voice (contour overlay) + recording ---------- */
+let refC=null, refBuf=null, refShiftCache=null;
+function clearRef(){refC=null;refBuf=null;refShiftCache=null;$('refFile').value='';$('refClear').hidden=true;$('refInfo').textContent='';}
+async function analyzeRef(file){
+  ensureCtx();
+  const buf=await actx.decodeAudioData(await file.arrayBuffer());
+  const D=4,sr=buf.sampleRate/D,N=1024,hop=Math.max(1,Math.round(sr*0.03));
+  const nch=buf.numberOfChannels,len=Math.floor(buf.length/D),down=new Float32Array(len);
+  for(let c=0;c<nch;c++){const ch=buf.getChannelData(c);for(let i=0;i<len;i++){let a=0;for(let k=0;k<D;k++)a+=ch[i*D+k];down[i]+=a/(D*nch);}}
+  let pk=0;for(let i=0;i<len;i++)pk=Math.max(pk,Math.abs(down[i]));
+  if(pk>0)for(let i=0;i<len;i++)down[i]/=pk;
+  const ts=[],ms=[];
+  for(let i=0,f=0;i+N<=len;i+=hop,f++){
+    const fr=down.subarray(i,i+N);let e=0;for(let k=0;k<N;k++)e+=fr[k]*fr[k];
+    let m=NaN;
+    if(Math.sqrt(e/N)>0.01){const r=yin(fr,sr);if(r&&r.conf>0.7&&r.freq>70&&r.freq<1100)m=ftom(r.freq);}
+    ts.push((i+N/2)/sr);ms.push(m);
+    if(f%150===0){setStatusK('ref_busy',[Math.round(i/len*100)]);await new Promise(r=>setTimeout(r,0));}
+  }
+  const sm=ms.map((v,i)=>{ // median of 3, keeps gaps
+    if(isNaN(v))return v;const a=[ms[i-1],v,ms[i+1]].filter(x=>x!==undefined&&!isNaN(x)).sort((x,y)=>x-y);return a[a.length>>1];
+  });
+  return {buf,c:{t:Float32Array.from(ts),m:Float32Array.from(sm),hop:hop/sr}};
+}
+function refShift(){
+  // octaves (in semitones) that bring the contour closest to the written notes
+  if(!refC)return 0;
+  const off=+$('refOff').value||0;
+  if(refShiftCache&&refShiftCache.notes===notes&&refShiftCache.off===off)return refShiftCache.v;
+  const votes={};
+  for(let k=0;k<refC.t.length;k++){
+    const m=refC.m[k];if(isNaN(m))continue;
+    const i=noteAt(notes,refC.t[k]+off);if(i<0||notes[i].mode==='listen')continue;
+    const o=Math.round((notes[i].midi-m)/12);votes[o]=(votes[o]||0)+1;
+  }
+  let best=0,bv=-1;for(const o in votes)if(votes[o]>bv){bv=votes[o];best=+o;}
+  refShiftCache={notes,off,v:best*12};return best*12;
+}
+function drawRef(T,X,yOf,tr,t0v,t1v){
+  const gr=parsed&&parsed.groups[curGroupIdx];
+  if(!refC||!$('refShow').checked||!gr||gr.generated)return;
+  const off=+$('refOff').value||0,sh=refShift()+tr,tt=refC.t,mm=refC.m;
+  let lo=0,hi=tt.length-1;const from=t0v-off-1;
+  while(lo<hi){const mid=(lo+hi)>>1;if(tt[mid]<from)lo=mid+1;else hi=mid;}
+  g.strokeStyle='#f0a050';g.lineWidth=2;g.lineJoin='round';g.beginPath();
+  let pen=false,last=0;
+  for(let k=lo;k<tt.length&&tt[k]+off<=t1v+1;k++){
+    const m=mm[k];if(isNaN(m)){pen=false;continue;}
+    const x=X(tt[k]+off),y=yOf(m+sh);
+    if(!pen||Math.abs(m-last)>1.5)g.moveTo(x,y);else g.lineTo(x,y);
+    pen=true;last=m;
+  }
+  g.stroke();g.lineWidth=1;
+}
+function scheduleRef(a,b,startCtx){
+  const gr=parsed&&parsed.groups[curGroupIdx];
+  if(!refBuf||!$('refPlay').checked||rate!==1||(+$('transpose').value||0)!==0||!gr||gr.generated)return;
+  const off=+$('refOff').value||0;
+  let when=startCtx,pos=a-off;
+  if(pos<0){when=startCtx-pos;pos=0;}
+  const dur=Math.min(b-a-(when-startCtx),refBuf.duration-pos);
+  if(dur<=0)return;
+  const src=actx.createBufferSource();src.buffer=refBuf;
+  const gn=actx.createGain();gn.gain.value=1;src.connect(gn);gn.connect(master);
+  src.start(when,pos,dur);track(src,gn);
+}
+$('refFile').addEventListener('change',async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{
+    const r=await analyzeRef(f);refBuf=r.buf;refC=r.c;refShiftCache=null;
+    const voiced=Math.round(r.c.m.reduce((n,v)=>n+(isNaN(v)?0:1),0)*r.c.hop);
+    $('refInfo').textContent=t('ref_ready',voiced);$('refClear').hidden=false;
+    if(notes.length)setStatusK('st_ready');
+    draw();
+  }catch(err){clearRef();setStatusK('ref_fail',[err&&err.message||String(err)],'bad');}
+});
+$('refClear').onclick=()=>{clearRef();draw();};
+['refShow','refOff'].forEach(id=>$(id).addEventListener('input',draw));
+
+let rec=null,recChunks=[],recUrl=null;
+function startRec(){
+  if(rec){const r=rec;rec=null;try{r.stop();}catch(e){}}
+  $('recPanel').hidden=true;
+  if(!$('recOn').checked||!window.MediaRecorder||!stream)return;
+  try{
+    recChunks=[];const r=new MediaRecorder(stream);rec=r;
+    r.ondataavailable=e=>{if(e.data&&e.data.size)recChunks.push(e.data);};
+    r.onstop=()=>{if(rec!==r||!recChunks.length)return;showRec(new Blob(recChunks,{type:r.mimeType||'audio/webm'}));};
+    r.start(1000);
+  }catch(e){rec=null;}
+}
+function stopRec(){if(rec&&rec.state!=='inactive'){try{rec.stop();}catch(e){}}}
+function showRec(blob){
+  if(recUrl)URL.revokeObjectURL(recUrl);
+  recUrl=URL.createObjectURL(blob);
+  const au=$('recAudio');au.src=recUrl;
+  au.onloadedmetadata=()=>{if(au.duration===Infinity){au.currentTime=1e101;au.ontimeupdate=()=>{au.ontimeupdate=null;au.currentTime=0;};}}; // MediaRecorder webm has no duration header
+  const ext=/mp4|aac/.test(blob.type)?'m4a':/ogg/.test(blob.type)?'ogg':'webm';
+  const a=$('recDl');a.href=recUrl;a.download='vocal-trainer-'+(curTitle||'take').replace(/[^\w-]+/g,'_')+'-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.'+ext;
+  $('recPanel').hidden=false;
+}
+
 /* ---------- microphone + pitch ---------- */
 async function ensureMic(){
   if(stream)return;
@@ -1391,6 +1507,7 @@ function beginPass(startCtx,first,earliest){
   applyBuses();
   if($('guide').checked)scheduleGuide(seg.a,seg.b,startCtx);
   scheduleBacking(seg.a,seg.b,startCtx);
+  scheduleRef(seg.a,seg.b,startCtx);
 }
 function mergeRecs(){
   for(const k in passRecs){
@@ -1416,6 +1533,7 @@ async function start(){
   let a=Math.max(0,secA);if(a>=endT)a=0;
   let b=(secB!==null&&secB>a+0.2)?Math.min(secB,endT+0.6):endT+0.6;
   seg={a,b};
+  startRec();
   running=true;passNo=1;totRecs={};passScores=[];dragSel=null;lastResult=null;runStartMs=performance.now();
   const now=actx.currentTime;
   beginPass(now+($('clicks').checked?0.15+2.4:0.8),true,now);
@@ -1493,7 +1611,7 @@ function sumRecs(i0,i1){
 function finish(merged){
   if(!running)return;
   if(!merged){const ps=passScore();if(ps.tot>=30)passScores.push(ps.acc);mergeRecs();}
-  running=false;if(raf)cancelAnimationFrame(raf);raf=null;stopAudio();
+  running=false;if(raf)cancelAnimationFrame(raf);raf=null;stopAudio();stopRec();
   $('startBtn').disabled=false;$('stopBtn').disabled=true;
   LOCK.forEach(id=>$(id).disabled=false);$('trackSel').disabled=!parsed;lockTabs(false);
   $('tgtName').textContent='—';$('sungName').textContent='—';$('centsTxt').textContent='—';$('centsTxt').style.color='';$('needle').style.left='50%';$('levelBar').style.width='0';

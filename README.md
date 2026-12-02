@@ -6,6 +6,8 @@ Tudo roda no navegador; nada é enviado a lugar nenhum. Interface em português 
 
 **Acompanhamento:** as outras faixas do arquivo tocam junto (piano com amostras; cordas, baixo e bateria sintetizados), com mixer de mudo, solo e volume por faixa.
 
+**Voz original:** carregue um áudio só com a voz (MP3, WAV...) e o contorno de afinação dele aparece sobre o piano roll (linha laranja), com deslocamento no tempo. A passada pode ser gravada e ouvida de volta.
+
 **Abas:** Músicas (piano roll, trechos, loop com pausa, transposição, zoom, atalhos) · Meu range · Aquecimento guiado · Registro de prática.
 
 ## Usar

@@ -23,6 +23,7 @@ A ferramenta é usada por ele no dia a dia e mostrada à professora, que usa pri
    Plano original: (`.musicxml` e `.mxl`, que é zip: usar `DecompressionStream('deflate-raw')`; considerar também `.mscz`). Mostrar a sílaba sob cada nota no piano roll e destacar a atual, como karaokê. O MusicXML pode substituir o MIDI como entrada (notas, tempo, letra e dinâmicas).
 2. **Acompanhamento** (FEITO em parte: mixer com mudo/solo/volume/instrumento por faixa, barramento por faixa em `buses`, sintetizadores `synthPad`/`synthBass`/`synthDrum` em `src/trainer.template.html`; instrumento automático pelo programa GM do MIDI ou pelo nome da parte. Falta: bateria do MusicXML (notas `unpitched`), mixer ao vivo reagendando notas, salvar o mixer por música).
    Plano original: das outras faixas do MIDI: mini mixer com mudo, solo e volume por faixa. Só há amostras de piano, então sintetizar o resto de forma simples (pad/cordas, baixo, bateria por ruído filtrado).
-3. Sobrepor o contorno da voz original (MP3 só com a voz) ao da pessoa; gravar a passada e ouvir de volta.
+3. (FEITO: `analyzeRef`/`drawRef` traçam o contorno de um áudio de referência com YIN sobre o piano roll, com deslocamento no tempo e opção de tocar o original; `startRec`/`showRec` gravam a passada com MediaRecorder e tocam de volta. Falta: alinhamento automático, voz original por música guardada, regravar só um trecho.)
+   Plano original: Sobrepor o contorno da voz original (MP3 só com a voz) ao da pessoa; gravar a passada e ouvir de volta.
 4. PWA (offline e instalável no celular) e relatório para a professora.
 Se a professora tiver exercícios de aquecimento próprios, codificar em `EX`/`PRESETS`.
