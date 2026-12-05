@@ -1,11 +1,14 @@
 """PWA + teacher report check. Serves the repo root on localhost from inside the script (service workers need http).
 Run: python tests/e2e_pwa.py   (needs: pip install playwright; uses Microsoft Edge or Chrome)"""
-import asyncio, functools, http.server, json, pathlib, threading, time
+import asyncio, functools, http.server, json, pathlib, shutil, tempfile, threading, time
 from playwright.async_api import async_playwright
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / 'tests' / 'out'; OUT.mkdir(exist_ok=True)
 
-handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT))
+SERVE = pathlib.Path(tempfile.mkdtemp(prefix='vpt-pwa-'))  # a copy, so the test can publish a 'new version'
+for n in ('index.html', 'sw.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'):
+    shutil.copy(ROOT / n, SERVE / n)
+handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(SERVE))
 handler.log_message = lambda *a, **k: None
 srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
 PORT = srv.server_address[1]
@@ -48,8 +51,14 @@ async def main():
             await pg.click('#rpDl')
         dl = await d.value
         print('download:', dl.suggested_filename)
+        # new version: change sw.js, ask the browser to check, expect the reload bar
+        assert await pg.evaluate("document.getElementById('updBar').hidden") is True
+        (SERVE / 'sw.js').write_text((SERVE / 'sw.js').read_text() + '\n// v2\n')
+        await pg.evaluate("navigator.serviceWorker.ready.then(r=>r.update())")
+        await pg.wait_for_function("!document.getElementById('updBar').hidden", timeout=15000)
+        print('update bar shown after new sw.js')
         print('errors:', errs)
         await b.close()
-    srv.shutdown()
+    srv.shutdown(); shutil.rmtree(SERVE, ignore_errors=True)
 
 asyncio.run(main())
