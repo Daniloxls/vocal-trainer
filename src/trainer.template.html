@@ -52,6 +52,8 @@ button:disabled{opacity:.45;cursor:default}
 .val{color:var(--fg);min-width:44px;display:inline-block}
 .sec{font-size:12px;letter-spacing:.4px;text-transform:uppercase;color:var(--mut);min-width:78px}
 canvas{width:100%;height:360px;display:block;border-radius:8px;border:1px solid var(--line);background:#101216;cursor:crosshair;touch-action:pan-y}
+canvas.pan{cursor:grab;touch-action:none}
+canvas.pan:active{cursor:grabbing}
 canvas.strip{height:120px;cursor:default;touch-action:auto}
 canvas.chart{height:190px;cursor:default;touch-action:auto}
 .live{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:10px;text-align:center}
@@ -120,6 +122,7 @@ kbd{background:#12151a;border:1px solid var(--line);border-radius:4px;padding:0 
     <input type="file" id="file" accept=".mid,.midi,.musicxml,.xml,.mxl,audio/midi,audio/x-midi">
     <button id="demoBtn" data-i18n="demo"></button>
     <button id="micBtn"></button>
+    <label data-i18n-title="mon_tip"><input type="checkbox" id="monOn" checked> <span data-i18n="mon"></span></label>
     <label><span data-i18n="part"></span> <select id="trackSel" disabled></select></label>
     <span id="trackInfo" class="dim"></span>
   </div>
@@ -182,7 +185,10 @@ kbd{background:#12151a;border:1px solid var(--line);border-radius:4px;padding:0 
     <button class="small" id="zTimeIn" data-i18n-title="zt_in">↔ +</button>
     <button class="small" id="zPitchOut" data-i18n-title="zp_out">↕ −</button>
     <button class="small" id="zPitchIn" data-i18n-title="zp_in">↕ +</button>
+    <button class="small" id="pDown" data-i18n-title="p_down">▼</button>
+    <button class="small" id="pUp" data-i18n-title="p_up">▲</button>
     <button class="small" id="zReset" data-i18n-title="z_reset">⟲</button>
+    <button class="small" id="modeBtn"></button>
   </div>
   <div class="live">
     <div><div class="k" data-i18n="target"></div><div class="v" id="tgtName">—</div></div>
@@ -329,7 +335,7 @@ guide_piano:'Piano guide',upd_msg:'A new version is ready.',upd_btn:'Reload',upd
 headphones:'Use headphones with the piano on, or the microphone will hear it.',
 from:'From',to:'To',to_ph:'end',phrase:'Phrase',whole:'Whole song',loop:'Loop section',gap:'Pause between loops',snap:'Snap to notes',
 snap_tip:"Snap the section's edges to the nearest note start and end.",
-hint:'Drag across the piano roll to select a section. Click to set where to start. Scroll or use the arrows to move around. Ctrl + wheel, or pinch, zooms time. Shift + wheel zooms pitch.',
+hint:'The ✋ button switches between moving the view (drag in any direction) and selecting a section (drag to select, tap to set the start). Scroll or use the arrows to move around; Alt + wheel moves up and down. Ctrl + wheel, or pinch, zooms time; pinching vertically or Shift + wheel zooms pitch. With the microphone on, your voice shows live even when the music is stopped: slide a note to the white line and sing it.',mode_pan:'Move',mode_sel:'Section',mode_pan_tip:'Dragging moves the view. Tap to switch to selecting a section.',mode_sel_tip:'Dragging selects a section. Tap to switch to moving the view.',p_up:'Show higher notes',p_down:'Show lower notes',mon:'Show my voice live',mon_tip:'With the microphone on, show the pitch you sing even when the music is not playing',
 zt_in:'Zoom in (time)',zt_out:'Zoom out (time)',zp_in:'Zoom in (pitch)',zp_out:'Zoom out (pitch)',z_reset:'Reset zoom',
 back4:'Scroll back 4 seconds',fwd4:'Scroll forward 4 seconds',
 target:'Target note',singing:'You are singing',deviation:'Deviation',m_flat:'flat',m_in:'in tune',m_sharp:'sharp',mic_level:'Microphone level',
@@ -426,7 +432,7 @@ guide_piano:'Piano de guia',upd_msg:'Há uma nova versão pronta.',upd_btn:'Reca
 headphones:'Use fones de ouvido com o piano ligado, ou o microfone vai captá-lo.',
 from:'De',to:'Até',to_ph:'fim',phrase:'Frase',whole:'Música toda',loop:'Repetir trecho',gap:'Pausa entre repetições',snap:'Ajustar às notas',
 snap_tip:'Ajusta as bordas do trecho para o início e o fim da nota mais próxima.',
-hint:'Arraste sobre o piano roll para selecionar um trecho. Clique para definir onde começar. Role a roda do mouse ou use as setas para navegar. Ctrl + roda, ou pinça, dá zoom no tempo. Shift + roda dá zoom nas notas.',
+hint:'O botão ✋ alterna entre mover a visão (arraste em qualquer direção) e selecionar um trecho (arraste para selecionar, toque para definir o início). Role a roda ou use as setas para navegar; Alt + roda sobe e desce. Ctrl + roda, ou pinça, dá zoom no tempo; pinça na vertical ou Shift + roda dá zoom nas notas. Com o microfone ligado, sua voz aparece ao vivo mesmo com a música parada: deslize uma nota até a linha branca e cante.',mode_pan:'Mover',mode_sel:'Trecho',mode_pan_tip:'Arrastar move a visão. Toque para passar a selecionar trecho.',mode_sel_tip:'Arrastar seleciona um trecho. Toque para passar a mover a visão.',p_up:'Ver notas mais agudas',p_down:'Ver notas mais graves',mon:'Ver minha voz ao vivo',mon_tip:'Com o microfone ligado, mostra a nota que você canta mesmo sem a música tocando',
 zt_in:'Aproximar (tempo)',zt_out:'Afastar (tempo)',zp_in:'Aproximar (notas)',zp_out:'Afastar (notas)',z_reset:'Restaurar zoom',
 back4:'Voltar 4 segundos',fwd4:'Avançar 4 segundos',
 target:'Nota alvo',singing:'Você está cantando',deviation:'Desvio',m_flat:'abaixo',m_in:'afinado',m_sharp:'acima',mic_level:'Nível do microfone',
@@ -578,7 +584,7 @@ function applyLang(){
   document.querySelectorAll('[data-i18n-ph]').forEach(el=>{el.placeholder=t(el.dataset.i18nPh);});
   $('micBtn').textContent=t(micReady?'mic_ready':'mic_enable');
   $('lang').value=lang;$('notation').value=notation;
-  fillTrackSel();updateTrackInfo();buildPhrases();updateFit();buildMixer();
+  fillTrackSel();updateTrackInfo();buildPhrases();updateFit();buildMixer();applyMode();
   if(lastStatus&&lastStatus.key)setStatusK(lastStatus.key,lastStatus.args,lastStatus.cls);
   if(lastResult)renderResults();
   fillNoteSelects();buildExList();renderRangeUI();renderWarmUI();renderLog();if(typeof showReport==='function'&&!$('rpOut').hidden)showReport();
@@ -738,19 +744,20 @@ function targetIndex(tt){const i=noteAt(notes,tt);return(i>=0&&notes[i].mode==='
 function draw(){
   if(curTab!=='song'||CW<10)return;
   g.clearRect(0,0,CW,CH);g.fillStyle='#101216';g.fillRect(0,0,CW,CH);
-  if(!notes.length){g.fillStyle='#9aa0a6';g.font='15px system-ui';g.textAlign='center';g.fillText(t('canvas_empty'),CW/2,CH/2);g.textAlign='left';return;}
+  const monitoring=micReady&&$('monOn').checked;
+  if(!notes.length&&!monitoring){g.fillStyle='#9aa0a6';g.font='15px system-ui';g.textAlign='center';g.fillText(t('canvas_empty'),CW/2,CH/2);g.textAlign='left';return;}
   const {plotW,playX,pps}=geo();const hasLyr=notes.some(n=>n.lyric);const top=22,bottom=hasLyr?28:8;
   const T=running?curT:viewT;
   const tr=+$('transpose').value||0;
   let lo=1e9,hi=-1e9;notes.forEach(n=>{lo=Math.min(lo,n.midi);hi=Math.max(hi,n.midi);});
-  lo+=tr-2;hi+=tr+2;
+  if(!notes.length){lo=mon.center-10;hi=mon.center+10;}else{lo+=tr-2;hi+=tr+2;}
   if(hi-lo<11){const c=(hi+lo)/2;lo=Math.floor(c-6);hi=lo+12;}
-  if(pitchZ>1){
+  if(pitchZ>1||vOff!==0){
     const vis=Math.max(7,Math.round((hi-lo+1)/pitchZ));
-    const ctr=(running&&lastRef!==null)?lastRef:(lo+hi)/2+vOff;
+    const ctr=(running&&lastRef!==null&&pitchZ>1)?lastRef:(lo+hi)/2+vOff;
     lo=Math.round(ctr-vis/2);hi=lo+vis-1;
   }
-  const rows=hi-lo+1,rowH=(CH-top-bottom)/rows;
+  const rows=hi-lo+1,rowH=(CH-top-bottom)/rows;lastRowH=rowH;
   const yOf=m=>top+(hi+0.5-m)*rowH;
   const X=tt=>playX+(tt-T)*pps;
   const black=[1,3,6,8,10];
@@ -795,6 +802,7 @@ function draw(){
     else if(i===idxNow){g.strokeStyle='#fff';g.lineWidth=1.5;g.stroke();g.lineWidth=1;}
   }
   drawRef(T,X,yOf,tr,t0v,t1v);
+  if(!running&&monitoring)drawMonitor(playX,pps,yOf);
   for(const p of trail){
     const x=X(p.t);if(x<LEFT||x>CW)continue;
     g.fillStyle=p.c;g.beginPath();g.arc(x,yOf(p.m),3,0,6.2832);g.fill();
@@ -817,6 +825,7 @@ function draw(){
     }
     g.restore();
   }
+  if(!running&&monitoring){g.strokeStyle='#e8eaed';g.globalAlpha=.25;g.beginPath();g.moveTo(playX,top-4);g.lineTo(playX,CH-bottom);g.stroke();g.globalAlpha=1;}
   if(running){
     g.strokeStyle='#e8eaed';g.globalAlpha=.6;g.beginPath();g.moveTo(playX,top-4);g.lineTo(playX,CH-bottom);g.stroke();g.globalAlpha=1;
     if(pass&&actx.currentTime<pass.startCtx){
@@ -828,6 +837,64 @@ function draw(){
     }
   }
 }
+/* ---------- live monitor: shows the microphone pitch while the music is stopped ---------- */
+const mon={hist:[],center:64,cur:null};
+let lastRowH=20;
+function drawMonitor(playX,pps,yOf){
+  const now=performance.now(),h=mon.hist;
+  g.save();g.beginPath();g.rect(LEFT,18,CW-LEFT,CH-18);g.clip();
+  for(const p of h){
+    const x=playX-(now-p.ts)/1000*pps;if(x<LEFT)continue;
+    g.globalAlpha=Math.max(0.15,1-(now-p.ts)/6000);
+    g.fillStyle=p.c;g.beginPath();g.arc(x,yOf(p.m),3,0,6.2832);g.fill();
+  }
+  g.globalAlpha=1;
+  if(mon.cur){g.strokeStyle=mon.cur.c;g.lineWidth=2;g.beginPath();g.arc(playX,yOf(mon.cur.m),7,0,6.2832);g.stroke();g.lineWidth=1;}
+  g.restore();
+}
+function monTick(){
+  requestAnimationFrame(monTick);
+  const active=micReady&&analyser&&!running&&curTab==='song'&&!rgBusy&&$('monOn').checked;
+  if(!active){if(mon.hist.length||mon.cur){mon.hist=[];mon.cur=null;draw();}return;}
+  const p=readPitch(),now=performance.now();
+  $('levelBar').style.width=Math.min(100,p.rms*600)+'%';
+  const tr=+$('transpose').value||0,tol=+$('tol').value,ign=$('ignoreOct').checked;
+  const idx=notes.length?targetIndex(viewT):-1;
+  const tgt=idx>=0?notes[idx].midi+tr:null;
+  let cents=null,disp=p.midi,color='#8a919e';
+  if(p.midi!==null){
+    if(tgt!==null){
+      if(ign)disp=p.midi+Math.round((tgt-p.midi)/12)*12;
+      let d=p.midi-tgt;if(ign)d=foldSemi(d);cents=d*100;
+    }else cents=(p.midi-Math.round(p.midi))*100;
+    const a=Math.abs(cents);color=a<=tol?'#4cc38a':(a<=tol*2?'#e5b84b':'#ef6a6a');
+    mon.hist.push({ts:now,m:disp,c:color});
+    mon.cur={m:disp,c:color};
+    if(!notes.length&&Math.abs(disp-mon.center)>9)mon.center=Math.round(disp);
+  }else mon.cur=null;
+  while(mon.hist.length&&now-mon.hist[0].ts>6000)mon.hist.shift();
+  $('tgtName').textContent=tgt!==null?noteName(tgt):'—';
+  $('sungName').textContent=p.midi!==null?noteName(p.midi):'—';
+  const ct=$('centsTxt'),nd=$('needle');
+  if(cents!==null){
+    ct.textContent=(cents>0?'+':'')+Math.round(cents)+' ¢';ct.style.color=color;
+    nd.style.left=(50+Math.max(-100,Math.min(100,cents))/2)+'%';nd.style.background=color;
+  }else{ct.textContent='—';ct.style.color='';nd.style.left='50%';nd.style.background='#9aa0a6';}
+  draw();
+}
+requestAnimationFrame(monTick);
+$('monOn').addEventListener('change',()=>{if(!$('monOn').checked){$('tgtName').textContent='—';$('sungName').textContent='—';$('centsTxt').textContent='—';$('levelBar').style.width='0';}draw();});
+
+/* ---------- navigation: drag to move (or select a section), pinch to zoom ---------- */
+let panMode=window.matchMedia&&matchMedia('(pointer:coarse)').matches;
+function applyMode(){
+  cv.classList.toggle('pan',panMode);
+  $('modeBtn').textContent=panMode?'✋ '+t('mode_pan'):'▭ '+t('mode_sel');
+  $('modeBtn').title=t(panMode?'mode_pan_tip':'mode_sel_tip');
+}
+$('modeBtn').onclick=()=>{panMode=!panMode;applyMode();};
+$('pUp').onclick=()=>panPitch(2);
+$('pDown').onclick=()=>panPitch(-2);
 let drag=null;
 const ptrs=new Map();let pinch=null;
 const px=e=>e.clientX-cv.getBoundingClientRect().left;
@@ -839,31 +906,45 @@ function zoomTime(f,anchorX){
 }
 function zoomPitch(dir){
   pitchZ=Math.max(1,Math.min(4,pitchZ*(dir>0?1.35:1/1.35)));
-  if(pitchZ<1.05){pitchZ=1;vOff=0;}
+  if(pitchZ<1.05){pitchZ=1;}
   draw();
 }
-function panPitch(d){if(pitchZ>1){vOff=Math.max(-30,Math.min(30,vOff+d));draw();}}
-function resetZoom(){SPAN=8;pitchZ=1;vOff=0;draw();}
+function panPitch(d){vOff=Math.max(-40,Math.min(40,vOff+d));draw();}
+function resetZoom(){SPAN=8;pitchZ=1;vOff=0;mon.center=64;draw();}
 cv.addEventListener('pointerdown',e=>{
-  if(!notes.length)return;
+  if(!notes.length&&!(micReady&&$('monOn').checked))return;
   ptrs.set(e.pointerId,{x:px(e),y:e.clientY});
   if(ptrs.size===2){
     const [p1,p2]=[...ptrs.values()];
-    pinch={d:Math.abs(p1.x-p2.x)||1,span:SPAN};drag=null;dragSel=null;return;
+    const dx=Math.abs(p1.x-p2.x),dy=Math.abs(p1.y-p2.y);
+    pinch={vertical:dy>dx,d:(dy>dx?dy:dx)||1,span:SPAN,pz:pitchZ};drag=null;dragSel=null;return;
   }
   if(running)return;
   cv.setPointerCapture(e.pointerId);const x=px(e);
-  drag={x0:x,t0:xToT(x,viewT),vt:viewT,moved:false};
+  drag={x0:x,y0:e.clientY,t0:xToT(x,viewT),vt:viewT,vo:vOff,moved:false,pan:panMode!==e.shiftKey};
 });
 cv.addEventListener('pointermove',e=>{
   if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,{x:px(e),y:e.clientY});
   if(pinch&&ptrs.size>=2){
-    const [p1,p2]=[...ptrs.values()];const d=Math.abs(p1.x-p2.x)||1;
+    const [p1,p2]=[...ptrs.values()];
+    if(pinch.vertical){
+      const d=Math.abs(p1.y-p2.y)||1;
+      pitchZ=Math.max(1,Math.min(4,pinch.pz*d/pinch.d));if(pitchZ<1.05)pitchZ=1;draw();return;
+    }
+    const d=Math.abs(p1.x-p2.x)||1;
     const want=Math.max(2,Math.min(40,pinch.span*pinch.d/d));
     zoomTime(want/SPAN,(p1.x+p2.x)/2);return;
   }
   if(!drag)return;const x=px(e);
-  if(Math.abs(x-drag.x0)>4)drag.moved=true;
+  if(Math.abs(x-drag.x0)>4||Math.abs(e.clientY-drag.y0)>4)drag.moved=true;
+  if(drag.pan){
+    if(drag.moved){
+      viewT=Math.max(-2,drag.vt-(x-drag.x0)/geo().pps);
+      vOff=Math.max(-40,Math.min(40,drag.vo+(e.clientY-drag.y0)/lastRowH));
+      draw();
+    }
+    return;
+  }
   if(drag.moved){const t1=xToT(x,drag.vt);dragSel={a:Math.max(0,Math.min(drag.t0,t1)),b:Math.max(drag.t0,t1)};draw();}
 });
 function ptrEnd(e,cancel){
@@ -871,7 +952,9 @@ function ptrEnd(e,cancel){
   if(pinch){if(ptrs.size<2)pinch=null;drag=null;dragSel=null;draw();return;}
   if(!drag)return;
   if(!cancel){
-    if(drag.moved&&dragSel){const a=snapA(dragSel.a),b=snapB(dragSel.b);dragSel=null;setSection(a,b);}
+    if(drag.pan){if(!drag.moved&&notes.length){const a=snapA(drag.t0);setSection(a,(secB!==null&&secB>a+0.2)?secB:null);}}
+    else if(!notes.length){/* nothing to select without notes */}
+    else if(drag.moved&&dragSel){const a=snapA(dragSel.a),b=snapB(dragSel.b);dragSel=null;setSection(a,b);}
     else{dragSel=null;const a=snapA(drag.t0);setSection(a,(secB!==null&&secB>a+0.2)?secB:null);}
   }else dragSel=null;
   drag=null;draw();
@@ -1269,7 +1352,7 @@ function readPitch(){
 }
 $('micBtn').onclick=async()=>{
   setStatusK('st_micreq');
-  try{await ensureMic();micOk();setStatusK('st_micready');}
+  try{await ensureAudio();setStatusK('st_micready');draw();}
   catch(e){setStatus(micHelp(e),'bad');}
 };
 
@@ -1318,6 +1401,7 @@ async function start(){
   try{await ensureAudio();}catch(e){setStatus(micHelp(e),'bad');return;}
   if(pianoPromise)await pianoPromise;
   await Promise.all([...backingInsts()].map(loadInst));
+  if(pitchZ===1)vOff=0;
   rate=(+$('rate').value)/100;
   let a=Math.max(0,secA);if(a>=endT)a=0;
   let b=(secB!==null&&secB>a+0.2)?Math.min(secB,endT+0.6):endT+0.6;

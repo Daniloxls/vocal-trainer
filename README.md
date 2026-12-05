@@ -6,6 +6,8 @@ Tudo roda no navegador; nada é enviado a lugar nenhum. Interface em português 
 
 **Acompanhamento:** as outras faixas do arquivo tocam junto (piano e outros instrumentos reais: cordas, baixo, órgão, violão, violino, violoncelo, coro, metais, flauta e bateria, do soundfont livre MuseScore_General), com mixer de mudo, solo e volume por faixa.
 
+**Navegação:** arraste para mover a visão em qualquer direção (botão ✋/▭ alterna com selecionar trecho), pinça para zoom. Com o microfone ligado, sua nota aparece ao vivo no piano roll mesmo com a música parada: deslize até uma nota, cante e veja o desvio.
+
 **Voz original:** carregue um áudio só com a voz (MP3, WAV...) e o contorno de afinação dele aparece sobre o piano roll (linha laranja), com deslocamento no tempo. A passada pode ser gravada e ouvida de volta.
 
 **Celular:** pelo link do GitHub Pages o app pode ser instalado ("Adicionar à tela inicial") e abre offline. Na aba Registro, "Relatório para a professora" gera um resumo para copiar, compartilhar ou baixar.

@@ -15,7 +15,7 @@ A ferramenta é usada por ele no dia a dia e mostrada à professora, que usa pri
 
 ## Como funciona (resumo)
 - Detecção: YIN (limiar 0.15, confiança > 0.7, 70–1100 Hz), mediana de 3 quadros, erro em cents com dobra de oitava opcional (`foldSemi`), compensação de atraso do mic, 0,25 s de carência por nota.
-- Tela principal: piano roll em canvas, seleção de trecho por arrasto, loop com pausa e pontuação por passada, zoom em tempo e em notas, atalhos de teclado.
+- Tela principal: piano roll em canvas, botão ✋/▭ (`panMode`) alterna entre arrastar para mover a visão (tempo e altura; padrão em telas de toque) e arrastar para selecionar trecho (padrão com mouse; Shift inverte), pinça horizontal = zoom no tempo e vertical = zoom nas notas, monitor da voz ao vivo (`monTick`, `mon`) com o microfone ligado mesmo sem a música tocando (a nota sob a linha branca vira o alvo), loop com pausa e pontuação por passada, zoom em tempo e em notas, atalhos de teclado.
 - Aquecimento: `genWarm()` gera notas (`mode` `listen`/`echo`) que rodam no mesmo motor, como um grupo `generated` em `parsed.groups`.
 - O microfone é pedido sem cancelamento de eco, sem supressão de ruído e sem ganho automático.
 
