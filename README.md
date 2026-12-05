@@ -4,7 +4,7 @@ Treinador de afinação vocal em **um único arquivo HTML**, sem dependências, 
 Carrega a melodia em MIDI ou MusicXML (`.musicxml`, `.xml`, `.mxl`; a letra aparece sob as notas), toca um piano de guia, escuta o microfone e mostra em tempo real se cada nota está afinada.
 Tudo roda no navegador; nada é enviado a lugar nenhum. Interface em português e inglês, com notas em letras ou dó-ré-mi.
 
-**Acompanhamento:** as outras faixas do arquivo tocam junto (piano com amostras; cordas, baixo e bateria sintetizados), com mixer de mudo, solo e volume por faixa.
+**Acompanhamento:** as outras faixas do arquivo tocam junto (piano e outros instrumentos reais: cordas, baixo, órgão, violão, violino, violoncelo, coro, metais, flauta e bateria, do soundfont livre MuseScore_General), com mixer de mudo, solo e volume por faixa.
 
 **Voz original:** carregue um áudio só com a voz (MP3, WAV...) e o contorno de afinação dele aparece sobre o piano roll (linha laranja), com deslocamento no tempo. A passada pode ser gravada e ouvida de volta.
 
@@ -42,6 +42,8 @@ Os testes abrem o Chrome com um microfone falso que canta sempre Dó4, então as
 | `src/musicxml.js` | Leitor de MusicXML/MXL (notas, ligaduras, andamento, letra) |
 | `src/core.js` | Parser de MIDI, `monophonize`, `pickDefault`, `noteAt`, detector de pitch YIN |
 | `assets/piano.json` | 22 amostras de piano (MP3 em base64, afinadas) inseridas no HTML na montagem |
+| `assets/instruments.json` | Amostras dos demais instrumentos (MP3 em base64, com loops sem emenda), geradas por `tools/make_instruments.py` |
+| `assets/INSTRUMENTS-LICENSE.txt` | Licença MIT do MuseScore_General / FluidR3 |
 | `assets/PIANO-LICENSE.txt` | Licença do soundfont (CC BY 3.0). Os créditos também aparecem na página |
 | `tools/` | Scripts para regenerar as amostras a partir do `.sf2` (não incluído, 118 MB) |
 | `build.py` | Junta template + core + piano num único HTML |

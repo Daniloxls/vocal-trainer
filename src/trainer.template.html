@@ -310,6 +310,7 @@ kbd{background:#12151a;border:1px solid var(--line);border-radius:4px;padding:0 
 
 <script>
 const PIANO_DATA=/*__PIANO__*/[];
+const INST_DATA=/*__INST__*/{};
 const $=id=>document.getElementById(id);
 
 /* ---------- translations ---------- */
@@ -324,7 +325,7 @@ sec_sound:'Sound',sec_guide:'Guide',sec_section:'Section',
 transpose:'Transpose',semitones:'semitones',ignore_oct:'Ignore octave',
 ignore_tip:'Counts the note as correct even if you sing it an octave higher or lower. Useful if the part is written for a different voice type.',
 tempo:'Tempo',tolerance:'Tolerance',mic_delay:'Mic delay',
-guide_piano:'Piano guide',upd_msg:'A new version is ready.',upd_btn:'Reload',upd_later:'Later',rp_h:'Report for my teacher',rp_period:'Period',rp_7:'Last 7 days',rp_30:'Last 30 days',rp_90:'Last 90 days',rp_all:'Everything',rp_btn:'Create report',rp_copy:'Copy text',rp_share:'Share',rp_dl:'Download page',rp_copied:'Copied.',rp_copyfail:'Could not copy; select the text and copy it.',rp_title:'Singing practice report',rp_generated:'Generated on {0}',rp_period_line:'Period: {0}',rp_range:'Comfortable range: {0} to {1} ({2} semitones)',rp_ext:'Extended range: {0} to {1}',rp_norange:'Range not measured yet.',rp_totals:'{0} sessions on {1} days, {2} min in total',rp_avg:'Average score: {0}%',rp_trend:'Trend: {0}% in the first half of the period, {1}% in the second half',rp_songs:'By song and exercise',rp_col_song:'Song / exercise',rp_col_n:'Times',rp_col_avg:'Average',rp_col_best:'Best',rp_col_last:'Last',rp_empty:'No sessions in this period.',rp_score_note:'Score = share of the time the voice was within the pitch tolerance of the target note.',sec_ref:'Original voice',ref_load_tip:'Audio with only the original voice (MP3, WAV...). Its pitch is traced over the piano roll.',ref_clear:'Remove',ref_show:'Show contour',ref_show_tip:'Draw the original voice pitch line (orange)',ref_play:'Play original',ref_play_tip:'Play the original voice with the guide (only at 100% tempo and no transposition)',ref_off:'Offset',ref_off_tip:'Shift the original recording in time to line it up with the notes',rec_on:'Record my voice',rec_tip:'Record the microphone during the run so you can listen back',ref_busy:'Analyzing the original voice… {0}%',ref_ready:'Original voice traced ({0} s sung).',ref_fail:'Could not read that audio: {0}',rec_title:'Your last recording',rec_dl:'Download',backing:'Backing',backing_tip:'Play the other tracks of the file as accompaniment',mixer_title:'Mixer (accompaniment tracks)',mixer_note:'Only piano samples exist, so strings, bass and drums are simple synthesized sounds. M = mute, S = solo.',mix_you:'{0} (your part)',mix_m:'M',mix_s:'S',inst_auto:'Auto',inst_piano:'Piano',inst_pad:'Strings / pad',inst_bass:'Bass',inst_drums:'Drums',inst_off:'Off',volume:'Volume',octave:'Octave',oct_lower:'−1 (lower)',oct_asis:'as written',oct_higher:'+1 (higher)',clicks:'Count-in clicks',
+guide_piano:'Piano guide',upd_msg:'A new version is ready.',upd_btn:'Reload',upd_later:'Later',rp_h:'Report for my teacher',rp_period:'Period',rp_7:'Last 7 days',rp_30:'Last 30 days',rp_90:'Last 90 days',rp_all:'Everything',rp_btn:'Create report',rp_copy:'Copy text',rp_share:'Share',rp_dl:'Download page',rp_copied:'Copied.',rp_copyfail:'Could not copy; select the text and copy it.',rp_title:'Singing practice report',rp_generated:'Generated on {0}',rp_period_line:'Period: {0}',rp_range:'Comfortable range: {0} to {1} ({2} semitones)',rp_ext:'Extended range: {0} to {1}',rp_norange:'Range not measured yet.',rp_totals:'{0} sessions on {1} days, {2} min in total',rp_avg:'Average score: {0}%',rp_trend:'Trend: {0}% in the first half of the period, {1}% in the second half',rp_songs:'By song and exercise',rp_col_song:'Song / exercise',rp_col_n:'Times',rp_col_avg:'Average',rp_col_best:'Best',rp_col_last:'Last',rp_empty:'No sessions in this period.',rp_score_note:'Score = share of the time the voice was within the pitch tolerance of the target note.',sec_ref:'Original voice',ref_load_tip:'Audio with only the original voice (MP3, WAV...). Its pitch is traced over the piano roll.',ref_clear:'Remove',ref_show:'Show contour',ref_show_tip:'Draw the original voice pitch line (orange)',ref_play:'Play original',ref_play_tip:'Play the original voice with the guide (only at 100% tempo and no transposition)',ref_off:'Offset',ref_off_tip:'Shift the original recording in time to line it up with the notes',rec_on:'Record my voice',rec_tip:'Record the microphone during the run so you can listen back',ref_busy:'Analyzing the original voice… {0}%',ref_ready:'Original voice traced ({0} s sung).',ref_fail:'Could not read that audio: {0}',rec_title:'Your last recording',rec_dl:'Download',backing:'Backing',backing_tip:'Play the other tracks of the file as accompaniment',mixer_title:'Mixer (accompaniment tracks)',mixer_note:'Sounds are real instrument samples from a free soundfont (see credits). M = mute, S = solo.',mix_you:'{0} (your part)',mix_m:'M',mix_s:'S',inst_auto:'Auto',inst_piano:'Piano',inst_epiano:'Electric piano',inst_organ:'Organ',inst_guitar:'Guitar',inst_bass:'Bass',inst_violin:'Violin',inst_cello:'Cello',inst_strings:'Strings',inst_choir:'Choir',inst_trumpet:'Trumpet',inst_horn:'Horn',inst_flute:'Flute',inst_drums:'Drums',inst_off:'Off',volume:'Volume',octave:'Octave',oct_lower:'−1 (lower)',oct_asis:'as written',oct_higher:'+1 (higher)',clicks:'Count-in clicks',
 headphones:'Use headphones with the piano on, or the microphone will hear it.',
 from:'From',to:'To',to_ph:'end',phrase:'Phrase',whole:'Whole song',loop:'Loop section',gap:'Pause between loops',snap:'Snap to notes',
 snap_tip:"Snap the section's edges to the nearest note start and end.",
@@ -344,7 +345,7 @@ tips:'<li>The piano roll shows the target notes as bars. Your voice is drawn as 
 '<li><b>My range</b> measures your comfortable and extended range and suggests how to transpose each song. <b>Warm-up</b> builds a routine inside your range and plays it in the Songs tab. <b>Log</b> keeps your practice history on this device.</li>'+
 '<li>Don\'t have a MIDI file? In MuseScore, use File → Export → MIDI. In MuseScore you can also export MusicXML (File → Export → MusicXML): it brings the lyrics, which are shown under the notes. Or convert a vocal recording to MIDI with a tool such as Basic Pitch.</li>'+
 '<li>Works best in Chrome or Edge. If the browser blocks the microphone on a local file, serve the folder with <code>python3 -m http.server</code> and open <code>http://localhost:8000</code>.</li>',
-credits:'<b>Piano sound credits:</b> "Grand piano soundfont (Yamaha Disklavier Pro)", release 2016-08-04, produced by roberto@zenvoid.org for the FreePats project, built from the Zenph Studios Yamaha Disklavier Pro Piano Multisamples for OLPC (recorded by Dr. Mikhail Krishtal and team, Zenph Studios; donated via cSounds.com / Dr. Richard Boulanger). Licensed under <a href="http://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">Creative Commons Attribution 3.0</a>. The samples used here were trimmed, level-matched and re-encoded to MP3.',
+credits:'<b>Piano sound credits:</b> "Grand piano soundfont (Yamaha Disklavier Pro)", release 2016-08-04, produced by roberto@zenvoid.org for the FreePats project, built from the Zenph Studios Yamaha Disklavier Pro Piano Multisamples for OLPC (recorded by Dr. Mikhail Krishtal and team, Zenph Studios; donated via cSounds.com / Dr. Richard Boulanger). Licensed under <a href="http://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">Creative Commons Attribution 3.0</a>. The samples used here were trimmed, level-matched and re-encoded to MP3.<br><b>Instrument sound credits</b> (strings, bass, organ, guitar, electric piano, violin, cello, choir, brass, flute, drums): <a href="https://musescore.org/en/handbook/soundfonts-and-sfz-files" target="_blank" rel="noopener">MuseScore_General</a> soundfont, MIT license. Based on FluidR3 by Frank Wen (© 2000–2002, 2008), mono version by Michael Cowgill, adapted by S. Christian Collins; some samples are in the public domain or CC0. Trimmed, looped and re-encoded to MP3. Full notice in the page source and in assets/INSTRUMENTS-LICENSE.txt.',
 n_notes:'{0} notes',no_notes:'No notes in this part.',track:'Track {0}',ch:'ch',drums:'(drums)',demo_name:'Demo melody',wu_part:'Warm-up',
 trackinfo:'{0} notes · {1} to {2} · {3}',phrase_opt:'{0} · {1} to {2} · {3} notes',round_opt:'Round {0} · {1} · {2}',
 st_ready:'Ready. Select a section if you like, then press Start.',
@@ -421,7 +422,7 @@ sec_sound:'Som',sec_guide:'Guia',sec_section:'Trecho',
 transpose:'Transpor',semitones:'semitons',ignore_oct:'Ignorar oitava',
 ignore_tip:'Considera a nota correta mesmo que você cante uma oitava acima ou abaixo. Útil se a parte foi escrita para outro tipo de voz.',
 tempo:'Andamento',tolerance:'Tolerância',mic_delay:'Atraso do mic',
-guide_piano:'Piano de guia',upd_msg:'Há uma nova versão pronta.',upd_btn:'Recarregar',upd_later:'Depois',rp_h:'Relatório para a professora',rp_period:'Período',rp_7:'Últimos 7 dias',rp_30:'Últimos 30 dias',rp_90:'Últimos 90 dias',rp_all:'Tudo',rp_btn:'Criar relatório',rp_copy:'Copiar texto',rp_share:'Compartilhar',rp_dl:'Baixar página',rp_copied:'Copiado.',rp_copyfail:'Não foi possível copiar; selecione o texto e copie.',rp_title:'Relatório de prática de canto',rp_generated:'Gerado em {0}',rp_period_line:'Período: {0}',rp_range:'Range confortável: {0} a {1} ({2} semitons)',rp_ext:'Range estendido: {0} a {1}',rp_norange:'Range ainda não medido.',rp_totals:'{0} sessões em {1} dias, {2} min no total',rp_avg:'Nota média: {0}%',rp_trend:'Tendência: {0}% na primeira metade do período, {1}% na segunda',rp_songs:'Por música e exercício',rp_col_song:'Música / exercício',rp_col_n:'Vezes',rp_col_avg:'Média',rp_col_best:'Melhor',rp_col_last:'Última',rp_empty:'Nenhuma sessão neste período.',rp_score_note:'Nota = parte do tempo em que a voz ficou dentro da tolerância de afinação da nota-alvo.',sec_ref:'Voz original',ref_load_tip:'Áudio só com a voz original (MP3, WAV...). A afinação dela é traçada sobre o piano roll.',ref_clear:'Remover',ref_show:'Mostrar contorno',ref_show_tip:'Desenha a linha de afinação da voz original (laranja)',ref_play:'Tocar original',ref_play_tip:'Toca a voz original junto com o guia (só com andamento 100% e sem transposição)',ref_off:'Deslocamento',ref_off_tip:'Desloca a gravação original no tempo para alinhar com as notas',rec_on:'Gravar minha voz',rec_tip:'Grava o microfone durante a execução para você ouvir depois',ref_busy:'Analisando a voz original… {0}%',ref_ready:'Voz original traçada ({0} s cantados).',ref_fail:'Não foi possível ler esse áudio: {0}',rec_title:'Sua última gravação',rec_dl:'Baixar',backing:'Acompanhamento',backing_tip:'Toca as outras faixas do arquivo como acompanhamento',mixer_title:'Mixer (faixas de acompanhamento)',mixer_note:'Só há amostras de piano; cordas, baixo e bateria são sons sintetizados simples. M = mudo, S = solo.',mix_you:'{0} (sua parte)',mix_m:'M',mix_s:'S',inst_auto:'Auto',inst_piano:'Piano',inst_pad:'Cordas / pad',inst_bass:'Baixo',inst_drums:'Bateria',inst_off:'Desligado',volume:'Volume',octave:'Oitava',oct_lower:'−1 (mais grave)',oct_asis:'como escrito',oct_higher:'+1 (mais agudo)',clicks:'Cliques de contagem',
+guide_piano:'Piano de guia',upd_msg:'Há uma nova versão pronta.',upd_btn:'Recarregar',upd_later:'Depois',rp_h:'Relatório para a professora',rp_period:'Período',rp_7:'Últimos 7 dias',rp_30:'Últimos 30 dias',rp_90:'Últimos 90 dias',rp_all:'Tudo',rp_btn:'Criar relatório',rp_copy:'Copiar texto',rp_share:'Compartilhar',rp_dl:'Baixar página',rp_copied:'Copiado.',rp_copyfail:'Não foi possível copiar; selecione o texto e copie.',rp_title:'Relatório de prática de canto',rp_generated:'Gerado em {0}',rp_period_line:'Período: {0}',rp_range:'Range confortável: {0} a {1} ({2} semitons)',rp_ext:'Range estendido: {0} a {1}',rp_norange:'Range ainda não medido.',rp_totals:'{0} sessões em {1} dias, {2} min no total',rp_avg:'Nota média: {0}%',rp_trend:'Tendência: {0}% na primeira metade do período, {1}% na segunda',rp_songs:'Por música e exercício',rp_col_song:'Música / exercício',rp_col_n:'Vezes',rp_col_avg:'Média',rp_col_best:'Melhor',rp_col_last:'Última',rp_empty:'Nenhuma sessão neste período.',rp_score_note:'Nota = parte do tempo em que a voz ficou dentro da tolerância de afinação da nota-alvo.',sec_ref:'Voz original',ref_load_tip:'Áudio só com a voz original (MP3, WAV...). A afinação dela é traçada sobre o piano roll.',ref_clear:'Remover',ref_show:'Mostrar contorno',ref_show_tip:'Desenha a linha de afinação da voz original (laranja)',ref_play:'Tocar original',ref_play_tip:'Toca a voz original junto com o guia (só com andamento 100% e sem transposição)',ref_off:'Deslocamento',ref_off_tip:'Desloca a gravação original no tempo para alinhar com as notas',rec_on:'Gravar minha voz',rec_tip:'Grava o microfone durante a execução para você ouvir depois',ref_busy:'Analisando a voz original… {0}%',ref_ready:'Voz original traçada ({0} s cantados).',ref_fail:'Não foi possível ler esse áudio: {0}',rec_title:'Sua última gravação',rec_dl:'Baixar',backing:'Acompanhamento',backing_tip:'Toca as outras faixas do arquivo como acompanhamento',mixer_title:'Mixer (faixas de acompanhamento)',mixer_note:'Os sons são amostras de instrumentos reais de um soundfont livre (veja os créditos). M = mudo, S = solo.',mix_you:'{0} (sua parte)',mix_m:'M',mix_s:'S',inst_auto:'Auto',inst_piano:'Piano',inst_epiano:'Piano elétrico',inst_organ:'Órgão',inst_guitar:'Violão',inst_bass:'Baixo',inst_violin:'Violino',inst_cello:'Violoncelo',inst_strings:'Cordas',inst_choir:'Coro',inst_trumpet:'Trompete',inst_horn:'Trompa',inst_flute:'Flauta',inst_drums:'Bateria',inst_off:'Desligado',volume:'Volume',octave:'Oitava',oct_lower:'−1 (mais grave)',oct_asis:'como escrito',oct_higher:'+1 (mais agudo)',clicks:'Cliques de contagem',
 headphones:'Use fones de ouvido com o piano ligado, ou o microfone vai captá-lo.',
 from:'De',to:'Até',to_ph:'fim',phrase:'Frase',whole:'Música toda',loop:'Repetir trecho',gap:'Pausa entre repetições',snap:'Ajustar às notas',
 snap_tip:'Ajusta as bordas do trecho para o início e o fim da nota mais próxima.',
@@ -441,7 +442,7 @@ tips:'<li>O piano roll mostra as notas-alvo como barras. Sua voz aparece como po
 '<li><b>Meu range</b> mede sua extensão confortável e estendida e sugere como transpor cada música. <b>Aquecimento</b> monta uma rotina dentro do seu range e toca na aba Músicas. <b>Registro</b> guarda seu histórico de prática neste aparelho.</li>'+
 '<li>Não tem um arquivo MIDI? No MuseScore, use Arquivo → Exportar → MIDI. No MuseScore também dá para exportar MusicXML (Arquivo → Exportar → MusicXML): ele traz a letra, mostrada sob as notas. Ou converta uma gravação vocal em MIDI com uma ferramenta como o Basic Pitch.</li>'+
 '<li>Funciona melhor no Chrome ou no Edge. Se o navegador bloquear o microfone em um arquivo local, sirva a pasta com <code>python3 -m http.server</code> e abra <code>http://localhost:8000</code>.</li>',
-credits:'<b>Créditos do som de piano:</b> "Grand piano soundfont (Yamaha Disklavier Pro)", versão 2016-08-04, produzido por roberto@zenvoid.org para o projeto FreePats, a partir das Zenph Studios Yamaha Disklavier Pro Piano Multisamples for OLPC (gravadas pelo Dr. Mikhail Krishtal e equipe, Zenph Studios; doadas via cSounds.com / Dr. Richard Boulanger). Licenciado sob <a href="http://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">Creative Commons Atribuição 3.0</a>. As amostras usadas aqui foram cortadas, niveladas e recodificadas em MP3.',
+credits:'<b>Créditos do som de piano:</b> "Grand piano soundfont (Yamaha Disklavier Pro)", versão 2016-08-04, produzido por roberto@zenvoid.org para o projeto FreePats, a partir das Zenph Studios Yamaha Disklavier Pro Piano Multisamples for OLPC (gravadas pelo Dr. Mikhail Krishtal e equipe, Zenph Studios; doadas via cSounds.com / Dr. Richard Boulanger). Licenciado sob <a href="http://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">Creative Commons Atribuição 3.0</a>. As amostras usadas aqui foram cortadas, niveladas e recodificadas em MP3.<br><b>Créditos dos sons de instrumentos</b> (cordas, baixo, órgão, violão, piano elétrico, violino, violoncelo, coro, metais, flauta, bateria): soundfont <a href="https://musescore.org/en/handbook/soundfonts-and-sfz-files" target="_blank" rel="noopener">MuseScore_General</a>, licença MIT. Baseado no FluidR3 de Frank Wen (© 2000–2002, 2008), versão mono de Michael Cowgill, adaptado por S. Christian Collins; parte das amostras é de domínio público ou CC0. Cortadas, em loop e recodificadas em MP3. Aviso completo no código-fonte da página e em assets/INSTRUMENTS-LICENSE.txt.',
 n_notes:'{0} notas',no_notes:'Nenhuma nota nesta parte.',track:'Faixa {0}',ch:'canal',drums:'(bateria)',demo_name:'Melodia de exemplo',wu_part:'Aquecimento',
 trackinfo:'{0} notas · {1} a {2} · {3}',phrase_opt:'{0} · {1} a {2} · {3} notas',round_opt:'Rodada {0} · {1} · {2}',
 st_ready:'Pronto. Selecione um trecho se quiser e aperte Começar.',
@@ -529,7 +530,7 @@ const LEFT=56; let SPAN=8, pitchZ=1, vOff=0;
 
 let parsed=null, notes=[], phrases=[], running=false, endT=0, micReady=false, lastStatus=null, lastResult=null;
 let curGroupIdx=0, songTitle='', curTitle='', prevOpts=null, runStartMs=0;
-let actx=null, master=null, noiseBuf=null, longNoise=null, stream=null, analyser=null, tbuf=null, micSrc=null;
+let actx=null, master=null, noiseBuf=null, stream=null, analyser=null, tbuf=null, micSrc=null;
 let secA=0, secB=null, viewT=-0.5, dragSel=null;
 let seg={a:0,b:0}, pass=null, passNo=0, passRecs={}, totRecs={}, passScores=[], rate=1, curT=0, raf=null;
 let srcs=[], trail=[], lastRef=null, hist=[], pianoSamples=[], pianoPromise=null;
@@ -932,8 +933,6 @@ function ensureCtx(){
   master=actx.createGain();master.gain.value=1;master.connect(comp);comp.connect(actx.destination);
   noiseBuf=actx.createBuffer(1,Math.floor(actx.sampleRate*0.04),actx.sampleRate);
   const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.exp(-i/(d.length*0.18));
-  longNoise=actx.createBuffer(1,actx.sampleRate,actx.sampleRate);
-  const d2=longNoise.getChannelData(0);for(let i=0;i<d2.length;i++)d2[i]=Math.random()*2-1;
   return actx;
 }
 async function loadPiano(){
@@ -978,13 +977,29 @@ function stopAudio(){
 /* ---------- accompaniment: simple instruments + mixer ---------- */
 let mix=[], buses={};
 const VOCAL_RE=/vocal|voice|vox|voz|sing|lead|soprano|tenor|choir|coro/i;
+const GM_INST=[ // General MIDI program (0-127) -> instrument of the bank
+  ...Array(4).fill('piano'),'epiano','epiano','piano','piano',      // 0-7
+  ...Array(8).fill('piano'),                                         // 8-15 chromatic percussion
+  ...Array(8).fill('organ'),                                         // 16-23
+  ...Array(8).fill('guitar'),                                        // 24-31
+  ...Array(8).fill('bass'),                                          // 32-39
+  'violin','violin','cello','cello','strings','strings','guitar','piano', // 40-47 (46 harp, 47 timpani)
+  ...Array(4).fill('strings'),                                       // 48-51
+  'choir','choir','choir','choir','trumpet','trumpet','trumpet','horn', // 52-59
+  'horn','trumpet','trumpet','trumpet',                              // 60-63
+  'horn','horn','horn','horn','flute','flute','flute','flute',       // 64-71
+  ...Array(8).fill('flute'),                                         // 72-79
+  ...Array(8).fill('organ'),                                         // 80-87 synth leads
+  ...Array(16).fill('strings'),                                      // 88-103 pads, fx
+  ...Array(8).fill('guitar'),                                        // 104-111 ethnic
+  ...Array(8).fill('piano'),                                         // 112-119
+  ...Array(8).fill('piano')                                          // 120-127
+];
+const NAME_INST=[[/drum|perc|bateria/i,'drums'],[/bass|baix/i,'bass'],[/violin(?!c)|viola\b|fiddle/i,'violin'],[/cello|violonc/i,'cello'],[/string|cordas|orquestra|orchestra|pad\b/i,'strings'],[/choir|coro|chorus/i,'choir'],[/flute|flauta|clarinet|oboe|piccolo|recorder/i,'flute'],[/trumpet|trompete|tromb|brass|metais|cornet/i,'trumpet'],[/horn|trompa|sax/i,'horn'],[/organ|órgão|orgao|accordion|acordeon/i,'organ'],[/guitar|violão|violao|guitarra|harp|harpa|ukulele|banjo/i,'guitar'],[/rhodes|e\.?piano|electric piano|piano elétrico/i,'epiano']];
 function autoInst(g){
   if(g.isDrum)return 'drums';
-  const p=g.prog;
-  if(p>=0){if(p>=32&&p<=39)return 'bass';if((p>=16&&p<=23)||(p>=40&&p<=103))return 'pad';return 'piano';}
-  if(/drum|perc|bateria/i.test(g.name))return 'drums';
-  if(/bass|baix/i.test(g.name))return 'bass';
-  if(/string|violin|viola|cello|pad|organ|synth|cordas|orquestra|brass|horn/i.test(g.name))return 'pad';
+  if(g.prog>=0&&GM_INST[g.prog])return GM_INST[g.prog];
+  for(const [re,k] of NAME_INST)if(re.test(g.name||''))return k;
   return 'piano';
 }
 function getMix(i){
@@ -1011,52 +1026,60 @@ function applyBuses(){
     const gp=busFor(i).gain;gp.cancelScheduledValues(now);gp.setTargetAtTime(on?m.vol/60:0,now,0.02);
   }
 }
-function envDecay(gn,c0,peak,dec){gn.gain.setValueAtTime(peak,c0);gn.gain.exponentialRampToValueAtTime(0.0001,c0+dec);}
-function synthPad(m,c0,dur,lvl,bus){
-  const end=c0+Math.max(0.15,dur),f=mtof(m),att=Math.min(0.15,(end-c0)*0.5),peak=lvl*0.07;
-  const gn=actx.createGain(),lp=actx.createBiquadFilter();
-  lp.type='lowpass';lp.frequency.value=Math.min(2400,f*4);lp.Q.value=0.5;
-  gn.gain.setValueAtTime(0.0001,c0);gn.gain.linearRampToValueAtTime(peak,c0+att);
-  gn.gain.setValueAtTime(peak,Math.max(c0+att,end-0.02));gn.gain.setTargetAtTime(0.0001,end,0.12);
-  lp.connect(gn);gn.connect(bus);
-  for(const d of [-7,7]){const o=actx.createOscillator();o.type='sawtooth';o.frequency.value=f;o.detune.value=d;o.connect(lp);o.start(c0);o.stop(end+0.9);track(o,gn);}
+/* Sampled instruments (assets/instruments.json, from MuseScore_General, MIT). The bank is decoded on first use. */
+const instBank={};
+function loadInst(name){
+  if(name==='piano'||!INST_DATA[name])return Promise.resolve(false);
+  if(instBank[name])return instBank[name].promise;
+  const src=INST_DATA[name],B=instBank[name]={t:src.t,s:[],ready:false};
+  B.promise=(async()=>{
+    for(const e of src.s){
+      try{
+        const bin=atob(e.d),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+        B.s.push({m:e.m,k:e.k,a:e.a,b:e.b,buf:await actx.decodeAudioData(u.buffer)});
+      }catch(err){}
+    }
+    B.ready=B.s.length>0;return B.ready;
+  })();
+  return B.promise;
 }
-function synthBass(m,c0,dur,lvl,bus){
-  const end=c0+Math.max(0.1,dur),f=mtof(m),peak=lvl*0.3;
-  const gn=actx.createGain(),lp=actx.createBiquadFilter(),o=actx.createOscillator();
-  o.type='triangle';o.frequency.value=f;lp.type='lowpass';lp.frequency.value=700;
-  gn.gain.setValueAtTime(0.0001,c0);gn.gain.linearRampToValueAtTime(peak,c0+0.012);
-  gn.gain.setTargetAtTime(peak*0.6,c0+0.012,0.12);gn.gain.setValueAtTime(peak*0.6,Math.max(c0+0.05,end-0.03));gn.gain.setTargetAtTime(0.0001,end,0.05);
-  o.connect(lp);lp.connect(gn);gn.connect(bus);o.start(c0);o.stop(end+0.5);track(o,gn);
+function backingInsts(){
+  const out=new Set();
+  if(!parsed||!$('backing').checked)return out;
+  const cur=parsed.groups[curGroupIdx];if(!cur||cur.generated)return out;
+  parsed.groups.forEach((g,i)=>{
+    if(i===curGroupIdx||g.generated||g.demo)return;
+    const m=getMix(i),k=m.inst==='auto'?autoInst(g):m.inst;
+    if(k!=='off'&&k!=='piano')out.add(k);
+  });
+  return out;
 }
-function drumNoise(c0,type,freq,q,peak,dec,bus){
-  const s=actx.createBufferSource();s.buffer=longNoise;
-  const f=actx.createBiquadFilter();f.type=type;f.frequency.value=freq;f.Q.value=q;
-  const gn=actx.createGain();envDecay(gn,c0,peak,dec);
-  s.connect(f);f.connect(gn);gn.connect(bus);s.start(c0,Math.random()*0.5);s.stop(c0+dec+0.05);track(s,gn);
+const DRUM_ALIAS={35:36,40:38,50:48,52:49,55:49,58:49,60:56,61:56,80:54,81:54};
+function pickDrum(B,key){
+  const want=DRUM_ALIAS[key]||key;let best=null,bd=1e9;
+  for(const s of B.s){const d=Math.abs(s.k-want);if(d<bd){bd=d;best=s;}}
+  return best;
 }
-function drumTone(c0,f0,f1,peak,dec,bus,type){
-  const o=actx.createOscillator(),gn=actx.createGain();
-  o.type=type||'sine';o.frequency.setValueAtTime(f0,c0);o.frequency.exponentialRampToValueAtTime(f1,c0+dec*0.6);
-  envDecay(gn,c0,peak,dec);o.connect(gn);gn.connect(bus);o.start(c0);o.stop(c0+dec+0.05);track(o,gn);
-}
-function synthDrum(k,c0,lvl,bus){
-  if(k===35||k===36)drumTone(c0,150,45,lvl*0.7,0.3,bus);
-  else if(k===38||k===40||k===37||k===39){drumNoise(c0,'bandpass',1800,0.8,lvl*0.5,0.18,bus);drumTone(c0,200,150,lvl*0.25,0.1,bus,'triangle');}
-  else if(k===42||k===44)drumNoise(c0,'highpass',7000,0.7,lvl*0.25,0.05,bus);
-  else if(k===46)drumNoise(c0,'highpass',7000,0.7,lvl*0.25,0.25,bus);
-  else if(k===51||k===53||k===59||k===56)drumNoise(c0,'highpass',6000,0.7,lvl*0.18,0.3,bus);
-  else if(k===49||k===52||k===55||k===57)drumNoise(c0,'highpass',5000,0.7,lvl*0.25,0.9,bus);
-  else if(k>=41&&k<=50){const f=90+(k-41)*18;drumTone(c0,f*1.6,f,lvl*0.7,0.28,bus);}
-  else drumNoise(c0,'bandpass',3000,1,lvl*0.2,0.04,bus);
+function playInst(name,m,c0,dur,vel,dest){
+  const B=instBank[name];
+  if(name==='piano'||!B||!B.ready){playNote(m,c0,dur,vel,dest);return;}
+  const lvl=(+$('vol').value/100)*2.0*(0.6+0.4*(vel||90)/127);
+  const gn=actx.createGain();gn.connect(dest||master);
+  const src=actx.createBufferSource();
+  if(B.t==='k'){
+    const s=pickDrum(B,m);if(!s){gn.disconnect();return;}
+    src.buffer=s.buf;gn.gain.value=lvl*0.8;src.connect(gn);src.start(c0);track(src,gn);return;
+  }
+  let s=null,bd=1e9;for(const q of B.s){const d=Math.abs(q.m-m);if(d<bd){bd=d;s=q;}}
+  src.buffer=s.buf;src.playbackRate.value=Math.pow(2,(m-s.m)/12);
+  const sus=s.a!==undefined,end=c0+Math.max(0.05,dur),peak=lvl;
+  if(sus){src.loop=true;src.loopStart=s.a;src.loopEnd=s.b;gn.gain.setValueAtTime(0.0001,c0);gn.gain.linearRampToValueAtTime(peak,c0+0.04);}
+  else gn.gain.setValueAtTime(peak,c0);
+  gn.gain.setValueAtTime(peak,Math.max(c0+0.045,end-0.02));gn.gain.setTargetAtTime(0.0001,end,sus?0.1:0.08);
+  src.connect(gn);src.start(c0);src.stop(end+(sus?0.8:0.6));track(src,gn);
 }
 function playVoice(inst,n,c0,dur,tr,bus){
-  const vel=n.vel||90;
-  if(inst==='piano'){playNote(n.midi+tr,c0,dur,vel,bus);return;}
-  const lvl=(+$('vol').value/100)*2.0*(0.6+0.4*vel/127);
-  if(inst==='pad')synthPad(n.midi+tr,c0,dur,lvl,bus);
-  else if(inst==='bass')synthBass(n.midi+tr,c0,dur,lvl,bus);
-  else if(inst==='drums')synthDrum(n.midi,c0,lvl,bus);
+  playInst(inst,inst==='drums'?n.midi:n.midi+tr,c0,dur,n.vel||90,bus);
 }
 function scheduleBacking(a,b,startCtx){
   if(!parsed||!$('backing').checked)return;
@@ -1090,7 +1113,7 @@ function buildMixer(){
     if(you)row.appendChild(document.createElement('span'));
     else{
       const sel=document.createElement('select');
-      for(const k of ['auto','piano','pad','bass','drums','off']){
+      for(const k of ['auto','piano','epiano','organ','guitar','bass','violin','cello','strings','choir','trumpet','horn','flute','drums','off']){
         const o=document.createElement('option');o.value=k;o.textContent=t('inst_'+k)+(k==='auto'?' · '+t('inst_'+autoInst(g)):'');sel.appendChild(o);
       }
       sel.value=m.inst;sel.onchange=()=>{m.inst=sel.value;};
@@ -1294,6 +1317,7 @@ async function start(){
   if(running||!notes.length)return;
   try{await ensureAudio();}catch(e){setStatus(micHelp(e),'bad');return;}
   if(pianoPromise)await pianoPromise;
+  await Promise.all([...backingInsts()].map(loadInst));
   rate=(+$('rate').value)/100;
   let a=Math.max(0,secA);if(a>=endT)a=0;
   let b=(secB!==null&&secB>a+0.2)?Math.min(secB,endT+0.6):endT+0.6;
@@ -1846,5 +1870,107 @@ if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol)){
 }
 pianoPromise=loadPiano().then(n=>{if(!running&&!notes.length)setStatusK(n?'st_piano_ok':'st_piano_bad',[],n?'':'warn');}).catch(()=>{});
 </script>
+<!--
+Instrument samples (strings, bass, organ, guitar, e-piano, violin, cello, choir, brass, flute, drums)
+- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- -- --
+Taken from MuseScore_General.sf3 (https://musescore.org/en/handbook/soundfonts-and-sfz-files), downloaded from
+https://ftp.osuosl.org/pub/musescore/soundfont/MuseScore_General/ . Cut, looped, normalised and re-encoded by
+tools/make_instruments.py into assets/instruments.json. Licence: MIT (FluidR3, Frank Wen; mono version Michael
+Cowgill; adaptation S. Christian Collins), with parts in the public domain or CC0. The original notice follows.
+
+# MuseScore_General.sf2
+- --
+
+Current version: 0.2  13th May 2020
+
+This is a scaled-down version of **MuseScore_General-HQ.sf2** that replaces some of the larger instruments to save memory and CPU on older PCs. This SoundFont is currently a work-in-progress. Detailed information on presets and sample sources used can be found in "MuseScore_General_Sample_Sources.csv". All instruments without attribution are still using samples from FluidR3Mono.
+
+FluidR3 (original version) by Frank Wen Copyright (c) 2000-02
+
+Mono conversion (FluidR3Mono) by Michael Cowgill Copyright (c) 2014-17
+
+Adaptation for MuseScore_General.sf2 by S. Christian Collins Copyright (c) 2018-19
+
+Temple Blocks instrument provided by Ethan Winer Copyright (c) 2002
+
+Drumline Cymbals provided by Michael Schorsch Copyright (c) 2016
+
+MuseScore_General.sf2 is shared under the MIT license as described in COPYING, as was FluidR3Mono and FluidR3 before it.
+
+The COPYING and README files from the original FluidR3GM file are now displayed here for reference.
+
+The acknowledgements and copyright notices above must be included in any derivative work.
+
+
+README
+- --
+
+Fluid (R3) SoundFont
+
+Copyright (c) 2000-2002, 2008 Frank Wen <getfrank@gmail.com>
+
+I hereby release Fluid under the MIT license, as described in COPYING.
+
+
+Thanks to Toby Smithe for helping to get Fluid included in Ubuntu.
+
+This package, of course, is the original Release 3 of Fluid.  
+
+
+Fluid was constructed in part from samples found in the public domain that I
+edited/cleaned/remixed/programmed and largely from recordings of my own and
+in conjunction with the people below who helped along the way:
+
+Suren M. Seron
+Scott Hanan
+Steve Aupperle
+Chris Gillman
+Alex Taubr
+Chris Prola
+Andrew Klenk
+Winfried Hubbe 
+Dylan
+Tim
+Gort
+Uros Katic 
+Ethan Winer (http://www.ethanwiner.com) 
+
+
+It's obviously been a few years since the project, but its nice to see that
+people are still enjoying my work and getting good use out of it.  As always,
+I'd like to hear some work done with Fluid so email me, or just email me to
+say hello and tell me what is going on in the computer musician world.
+Who knows, maybe I'll kick start this project again? ;)
+
+
+COPYING
+- --
+
+Mono version:  Copyright (c) 2014-16 Michael Cowgill 
+Copyright (c) 2000-2002, 2008 Frank Wen <getfrank@gmail.com>
+
+Permission is hereby granted, free of charge, to any person
+obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without
+restriction, including without limitation the rights to use,
+copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following
+conditions:
+
+The above copyright notice and this permission notice shall be
+included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT
+HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
+OTHER DEALINGS IN THE SOFTWARE.
+
+
+-->
 </body>
 </html>

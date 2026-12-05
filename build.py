@@ -5,8 +5,9 @@ root=pathlib.Path(__file__).parent
 tpl=(root/'src/trainer.template.html').read_text(encoding='utf8')
 core='\n'.join((root/f).read_text(encoding='utf8').strip('\n') for f in ('src/core.js','src/musicxml.js'))
 piano=(root/'assets/piano.json').read_text(encoding='utf8')
-assert '// __CORE__' in tpl and '/*__PIANO__*/[]' in tpl
-out=tpl.replace('// __CORE__',core).replace('/*__PIANO__*/[]',piano)
+inst=(root/'assets/instruments.json').read_text(encoding='utf8')
+assert '// __CORE__' in tpl and '/*__PIANO__*/[]' in tpl and '/*__INST__*/{}' in tpl
+out=tpl.replace('// __CORE__',core).replace('/*__PIANO__*/[]',piano).replace('/*__INST__*/{}',inst)
 dst=root/'dist/vocal-pitch-trainer.html'
 dst.parent.mkdir(exist_ok=True)
 dst.write_text(out,encoding='utf8')
