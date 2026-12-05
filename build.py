@@ -13,3 +13,11 @@ dst.write_text(out,encoding='utf8')
 print(f'{dst} ({len(out)//1024} KB)')
 (root/'index.html').write_text(out,encoding='utf8')
 print(root/'index.html')
+
+# PWA files for the hosted copy (GitHub Pages): the HTML itself stays self-contained.
+import hashlib,json,shutil
+ver=hashlib.sha1(out.encode('utf8')).hexdigest()[:10]
+(root/'sw.js').write_text((root/'src/sw.template.js').read_text(encoding='utf8').replace('__VERSION__',ver),encoding='utf8')
+shutil.copy(root/'src/manifest.webmanifest',root/'manifest.webmanifest')
+for n in ('icon-192.png','icon-512.png'):shutil.copy(root/'assets'/n,root/n)
+print('sw.js version',ver)

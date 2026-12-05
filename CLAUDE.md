@@ -5,7 +5,7 @@ A ferramenta é usada por ele no dia a dia e mostrada à professora, que usa pri
 
 ## Regras do projeto
 - Entrega final é **um único HTML autocontido** em `dist/`, sem dependências externas e sem rede.
-- Edite `src/`, rode `python3 build.py`, rode os testes. Nunca edite `dist/` nem `index.html` à mão: `build.py` gera os dois. O `index.html` da raiz é o que o GitHub Pages publica (https://daniloxls.github.io/vocal-trainer/); commitar os dois.
+- Edite `src/`, rode `python3 build.py`, rode os testes. Nunca edite `dist/` nem `index.html` à mão: `build.py` gera os dois. O `index.html` da raiz é o que o GitHub Pages publica (https://daniloxls.github.io/vocal-trainer/); commitar os dois, junto com `sw.js`, `manifest.webmanifest` e `icon-*.png` da raiz (também gerados).
 - Todo texto visível passa pelo dicionário `I18N` (`en` e `pt`) com `t()`; atributos `data-i18n`, `data-i18n-html`, `data-i18n-title`, `data-i18n-ph`. Novas strings entram nos dois idiomas.
 - Nomes de nota passam por `noteName()` (letras ou dó-ré-mi conforme a preferência). Decimais em português usam vírgula.
 - Preferências e dados ficam em `localStorage` com `store.get/set` (chaves `vpt-prefs`, `vpt-range`, `vpt-log`, `vpt-goal`).
@@ -25,5 +25,6 @@ A ferramenta é usada por ele no dia a dia e mostrada à professora, que usa pri
    Plano original: das outras faixas do MIDI: mini mixer com mudo, solo e volume por faixa. Só há amostras de piano, então sintetizar o resto de forma simples (pad/cordas, baixo, bateria por ruído filtrado).
 3. (FEITO: `analyzeRef`/`drawRef` traçam o contorno de um áudio de referência com YIN sobre o piano roll, com deslocamento no tempo e opção de tocar o original; `startRec`/`showRec` gravam a passada com MediaRecorder e tocam de volta. Falta: alinhamento automático, voz original por música guardada, regravar só um trecho.)
    Plano original: Sobrepor o contorno da voz original (MP3 só com a voz) ao da pessoa; gravar a passada e ouvir de volta.
-4. PWA (offline e instalável no celular) e relatório para a professora.
+4. (FEITO: PWA na cópia hospedada — `build.py` gera `sw.js` (cache com versão = hash do HTML), `manifest.webmanifest` e `icon-*.png` na raiz a partir de `src/sw.template.js`, `src/manifest.webmanifest` e `assets/icon-*.png` (`tools/make_icons.py`); o HTML em `dist/` continua autocontido e só registra o service worker em http(s). Relatório para a professora na aba Registro: texto copiável/compartilhável e página HTML para baixar. Falta: relatório com gráfico, incluir a gravação, aviso de nova versão.)
+   Plano original: PWA (offline e instalável no celular) e relatório para a professora.
 Se a professora tiver exercícios de aquecimento próprios, codificar em `EX`/`PRESETS`.

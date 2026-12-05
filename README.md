@@ -8,6 +8,8 @@ Tudo roda no navegador; nada é enviado a lugar nenhum. Interface em português 
 
 **Voz original:** carregue um áudio só com a voz (MP3, WAV...) e o contorno de afinação dele aparece sobre o piano roll (linha laranja), com deslocamento no tempo. A passada pode ser gravada e ouvida de volta.
 
+**Celular:** pelo link do GitHub Pages o app pode ser instalado ("Adicionar à tela inicial") e abre offline. Na aba Registro, "Relatório para a professora" gera um resumo para copiar, compartilhar ou baixar.
+
 **Abas:** Músicas (piano roll, trechos, loop com pausa, transposição, zoom, atalhos) · Meu range · Aquecimento guiado · Registro de prática.
 
 ## Usar
@@ -27,6 +29,7 @@ pip install playwright && playwright install chrome
 python3 tests/make_c4.py  # gera o microfone falso (tom de Dó4)
 python3 tests/e2e_tabs.py
 python3 tests/e2e_shortcuts.py
+python3 tests/e2e_pwa.py   # service worker, offline e relatório
 ```
 
 Os testes abrem o Chrome com um microfone falso que canta sempre Dó4, então as pontuações de afinação ficam baixas de propósito; eles verificam o fluxo, não a voz.

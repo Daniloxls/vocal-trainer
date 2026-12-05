@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Vocal Pitch Trainer</title>
+<meta name="theme-color" content="#14161a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
 :root{--bg:#14161a;--panel:#1d2026;--line:#2c313a;--fg:#e8eaed;--mut:#9aa0a6;--acc:#6ea8fe;--ok:#4cc38a;--mid:#e5b84b;--bad:#ef6a6a}
 *{box-sizing:border-box}
@@ -262,6 +268,20 @@ kbd{background:#12151a;border:1px solid var(--line);border-radius:4px;padding:0 
   <canvas id="lgCv" class="chart"></canvas>
   <h3 data-i18n="lg_recent"></h3>
   <div id="lgTable"></div>
+  <h3 data-i18n="rp_h"></h3>
+  <div class="row">
+    <label><span data-i18n="rp_period"></span> <select id="rpDays"><option value="7" data-i18n="rp_7"></option><option value="30" data-i18n="rp_30" selected></option><option value="90" data-i18n="rp_90"></option><option value="0" data-i18n="rp_all"></option></select></label>
+    <button class="small" id="rpGen" data-i18n="rp_btn"></button>
+  </div>
+  <div id="rpOut" hidden>
+    <pre id="rpText" style="white-space:pre-wrap;word-break:break-word;background:#101216;border:1px solid var(--line);border-radius:8px;padding:10px;font:13px/1.45 system-ui;margin:10px 0"></pre>
+    <div class="row">
+      <button class="small" id="rpCopy" data-i18n="rp_copy"></button>
+      <button class="small" id="rpShare" data-i18n="rp_share" hidden></button>
+      <button class="small" id="rpDl" data-i18n="rp_dl"></button>
+      <span class="status" id="rpStatus"></span>
+    </div>
+  </div>
   <div class="row" style="margin-top:12px">
     <button class="small" id="lgExport" data-i18n="lg_export"></button>
     <button class="small" id="lgImportBtn" data-i18n="lg_import"></button>
@@ -559,7 +579,7 @@ sec_sound:'Sound',sec_guide:'Guide',sec_section:'Section',
 transpose:'Transpose',semitones:'semitones',ignore_oct:'Ignore octave',
 ignore_tip:'Counts the note as correct even if you sing it an octave higher or lower. Useful if the part is written for a different voice type.',
 tempo:'Tempo',tolerance:'Tolerance',mic_delay:'Mic delay',
-guide_piano:'Piano guide',sec_ref:'Original voice',ref_load_tip:'Audio with only the original voice (MP3, WAV...). Its pitch is traced over the piano roll.',ref_clear:'Remove',ref_show:'Show contour',ref_show_tip:'Draw the original voice pitch line (orange)',ref_play:'Play original',ref_play_tip:'Play the original voice with the guide (only at 100% tempo and no transposition)',ref_off:'Offset',ref_off_tip:'Shift the original recording in time to line it up with the notes',rec_on:'Record my voice',rec_tip:'Record the microphone during the run so you can listen back',ref_busy:'Analyzing the original voice… {0}%',ref_ready:'Original voice traced ({0} s sung).',ref_fail:'Could not read that audio: {0}',rec_title:'Your last recording',rec_dl:'Download',backing:'Backing',backing_tip:'Play the other tracks of the file as accompaniment',mixer_title:'Mixer (accompaniment tracks)',mixer_note:'Only piano samples exist, so strings, bass and drums are simple synthesized sounds. M = mute, S = solo.',mix_you:'{0} (your part)',mix_m:'M',mix_s:'S',inst_auto:'Auto',inst_piano:'Piano',inst_pad:'Strings / pad',inst_bass:'Bass',inst_drums:'Drums',inst_off:'Off',volume:'Volume',octave:'Octave',oct_lower:'−1 (lower)',oct_asis:'as written',oct_higher:'+1 (higher)',clicks:'Count-in clicks',
+guide_piano:'Piano guide',rp_h:'Report for my teacher',rp_period:'Period',rp_7:'Last 7 days',rp_30:'Last 30 days',rp_90:'Last 90 days',rp_all:'Everything',rp_btn:'Create report',rp_copy:'Copy text',rp_share:'Share',rp_dl:'Download page',rp_copied:'Copied.',rp_copyfail:'Could not copy; select the text and copy it.',rp_title:'Singing practice report',rp_generated:'Generated on {0}',rp_period_line:'Period: {0}',rp_range:'Comfortable range: {0} to {1} ({2} semitones)',rp_ext:'Extended range: {0} to {1}',rp_norange:'Range not measured yet.',rp_totals:'{0} sessions on {1} days, {2} min in total',rp_avg:'Average score: {0}%',rp_trend:'Trend: {0}% in the first half of the period, {1}% in the second half',rp_songs:'By song and exercise',rp_col_song:'Song / exercise',rp_col_n:'Times',rp_col_avg:'Average',rp_col_best:'Best',rp_col_last:'Last',rp_empty:'No sessions in this period.',rp_score_note:'Score = share of the time the voice was within the pitch tolerance of the target note.',sec_ref:'Original voice',ref_load_tip:'Audio with only the original voice (MP3, WAV...). Its pitch is traced over the piano roll.',ref_clear:'Remove',ref_show:'Show contour',ref_show_tip:'Draw the original voice pitch line (orange)',ref_play:'Play original',ref_play_tip:'Play the original voice with the guide (only at 100% tempo and no transposition)',ref_off:'Offset',ref_off_tip:'Shift the original recording in time to line it up with the notes',rec_on:'Record my voice',rec_tip:'Record the microphone during the run so you can listen back',ref_busy:'Analyzing the original voice… {0}%',ref_ready:'Original voice traced ({0} s sung).',ref_fail:'Could not read that audio: {0}',rec_title:'Your last recording',rec_dl:'Download',backing:'Backing',backing_tip:'Play the other tracks of the file as accompaniment',mixer_title:'Mixer (accompaniment tracks)',mixer_note:'Only piano samples exist, so strings, bass and drums are simple synthesized sounds. M = mute, S = solo.',mix_you:'{0} (your part)',mix_m:'M',mix_s:'S',inst_auto:'Auto',inst_piano:'Piano',inst_pad:'Strings / pad',inst_bass:'Bass',inst_drums:'Drums',inst_off:'Off',volume:'Volume',octave:'Octave',oct_lower:'−1 (lower)',oct_asis:'as written',oct_higher:'+1 (higher)',clicks:'Count-in clicks',
 headphones:'Use headphones with the piano on, or the microphone will hear it.',
 from:'From',to:'To',to_ph:'end',phrase:'Phrase',whole:'Whole song',loop:'Loop section',gap:'Pause between loops',snap:'Snap to notes',
 snap_tip:"Snap the section's edges to the nearest note start and end.",
@@ -656,7 +676,7 @@ sec_sound:'Som',sec_guide:'Guia',sec_section:'Trecho',
 transpose:'Transpor',semitones:'semitons',ignore_oct:'Ignorar oitava',
 ignore_tip:'Considera a nota correta mesmo que você cante uma oitava acima ou abaixo. Útil se a parte foi escrita para outro tipo de voz.',
 tempo:'Andamento',tolerance:'Tolerância',mic_delay:'Atraso do mic',
-guide_piano:'Piano de guia',sec_ref:'Voz original',ref_load_tip:'Áudio só com a voz original (MP3, WAV...). A afinação dela é traçada sobre o piano roll.',ref_clear:'Remover',ref_show:'Mostrar contorno',ref_show_tip:'Desenha a linha de afinação da voz original (laranja)',ref_play:'Tocar original',ref_play_tip:'Toca a voz original junto com o guia (só com andamento 100% e sem transposição)',ref_off:'Deslocamento',ref_off_tip:'Desloca a gravação original no tempo para alinhar com as notas',rec_on:'Gravar minha voz',rec_tip:'Grava o microfone durante a execução para você ouvir depois',ref_busy:'Analisando a voz original… {0}%',ref_ready:'Voz original traçada ({0} s cantados).',ref_fail:'Não foi possível ler esse áudio: {0}',rec_title:'Sua última gravação',rec_dl:'Baixar',backing:'Acompanhamento',backing_tip:'Toca as outras faixas do arquivo como acompanhamento',mixer_title:'Mixer (faixas de acompanhamento)',mixer_note:'Só há amostras de piano; cordas, baixo e bateria são sons sintetizados simples. M = mudo, S = solo.',mix_you:'{0} (sua parte)',mix_m:'M',mix_s:'S',inst_auto:'Auto',inst_piano:'Piano',inst_pad:'Cordas / pad',inst_bass:'Baixo',inst_drums:'Bateria',inst_off:'Desligado',volume:'Volume',octave:'Oitava',oct_lower:'−1 (mais grave)',oct_asis:'como escrito',oct_higher:'+1 (mais agudo)',clicks:'Cliques de contagem',
+guide_piano:'Piano de guia',rp_h:'Relatório para a professora',rp_period:'Período',rp_7:'Últimos 7 dias',rp_30:'Últimos 30 dias',rp_90:'Últimos 90 dias',rp_all:'Tudo',rp_btn:'Criar relatório',rp_copy:'Copiar texto',rp_share:'Compartilhar',rp_dl:'Baixar página',rp_copied:'Copiado.',rp_copyfail:'Não foi possível copiar; selecione o texto e copie.',rp_title:'Relatório de prática de canto',rp_generated:'Gerado em {0}',rp_period_line:'Período: {0}',rp_range:'Range confortável: {0} a {1} ({2} semitons)',rp_ext:'Range estendido: {0} a {1}',rp_norange:'Range ainda não medido.',rp_totals:'{0} sessões em {1} dias, {2} min no total',rp_avg:'Nota média: {0}%',rp_trend:'Tendência: {0}% na primeira metade do período, {1}% na segunda',rp_songs:'Por música e exercício',rp_col_song:'Música / exercício',rp_col_n:'Vezes',rp_col_avg:'Média',rp_col_best:'Melhor',rp_col_last:'Última',rp_empty:'Nenhuma sessão neste período.',rp_score_note:'Nota = parte do tempo em que a voz ficou dentro da tolerância de afinação da nota-alvo.',sec_ref:'Voz original',ref_load_tip:'Áudio só com a voz original (MP3, WAV...). A afinação dela é traçada sobre o piano roll.',ref_clear:'Remover',ref_show:'Mostrar contorno',ref_show_tip:'Desenha a linha de afinação da voz original (laranja)',ref_play:'Tocar original',ref_play_tip:'Toca a voz original junto com o guia (só com andamento 100% e sem transposição)',ref_off:'Deslocamento',ref_off_tip:'Desloca a gravação original no tempo para alinhar com as notas',rec_on:'Gravar minha voz',rec_tip:'Grava o microfone durante a execução para você ouvir depois',ref_busy:'Analisando a voz original… {0}%',ref_ready:'Voz original traçada ({0} s cantados).',ref_fail:'Não foi possível ler esse áudio: {0}',rec_title:'Sua última gravação',rec_dl:'Baixar',backing:'Acompanhamento',backing_tip:'Toca as outras faixas do arquivo como acompanhamento',mixer_title:'Mixer (faixas de acompanhamento)',mixer_note:'Só há amostras de piano; cordas, baixo e bateria são sons sintetizados simples. M = mudo, S = solo.',mix_you:'{0} (sua parte)',mix_m:'M',mix_s:'S',inst_auto:'Auto',inst_piano:'Piano',inst_pad:'Cordas / pad',inst_bass:'Baixo',inst_drums:'Bateria',inst_off:'Desligado',volume:'Volume',octave:'Oitava',oct_lower:'−1 (mais grave)',oct_asis:'como escrito',oct_higher:'+1 (mais agudo)',clicks:'Cliques de contagem',
 headphones:'Use fones de ouvido com o piano ligado, ou o microfone vai captá-lo.',
 from:'De',to:'Até',to_ph:'fim',phrase:'Frase',whole:'Música toda',loop:'Repetir trecho',gap:'Pausa entre repetições',snap:'Ajustar às notas',
 snap_tip:'Ajusta as bordas do trecho para o início e o fim da nota mais próxima.',
@@ -815,7 +835,7 @@ function applyLang(){
   fillTrackSel();updateTrackInfo();buildPhrases();updateFit();buildMixer();
   if(lastStatus&&lastStatus.key)setStatusK(lastStatus.key,lastStatus.args,lastStatus.cls);
   if(lastResult)renderResults();
-  fillNoteSelects();buildExList();renderRangeUI();renderWarmUI();renderLog();
+  fillNoteSelects();buildExList();renderRangeUI();renderWarmUI();renderLog();if(typeof showReport==='function'&&!$('rpOut').hidden)showReport();
   draw();rgDraw();
 }
 $('lang').addEventListener('change',()=>{
@@ -1992,10 +2012,87 @@ $('lgClear').onclick=()=>{
   store.set('vpt-log',[]);$('lgStatus').textContent=t('lg_cleared');$('lgStatus').className='status';renderLog();
 };
 
+/* ---------- report for the teacher ---------- */
+function buildReport(days){
+  const all=logLoad(),cut=days>0?Date.now()-days*86400000:0;
+  const a=all.filter(e=>e.ts>=cut);
+  const loc=lang==='pt'?'pt-BR':'en-GB';
+  const R={days,generated:new Date().toLocaleDateString(loc,{day:'2-digit',month:'long',year:'numeric'}),n:a.length};
+  const dset=new Set(a.map(e=>dayKey(e.ts)));
+  R.nDays=dset.size;R.mins=Math.round(a.reduce((s,e)=>s+(e.secs||0),0)/60);
+  const sc=a.filter(e=>typeof e.acc==='number').sort((x,y)=>x.ts-y.ts);
+  R.avg=sc.length?Math.round(sc.reduce((s,e)=>s+e.acc,0)/sc.length*100):null;
+  if(sc.length>=4){
+    const h=sc.length>>1,m=arr=>Math.round(arr.reduce((s,e)=>s+e.acc,0)/arr.length*100);
+    R.trend=[m(sc.slice(0,h)),m(sc.slice(h))];
+  }
+  const by=new Map();
+  for(const e of a){
+    const name=e.type==='warmup'?t('lg_type_warmup'):(e.title||'—');
+    if(!by.has(name))by.set(name,{name,n:0,scores:[],last:null,lastTs:0});
+    const o=by.get(name);o.n++;
+    if(typeof e.acc==='number'){o.scores.push(e.acc);if(e.ts>=o.lastTs){o.lastTs=e.ts;o.last=e.acc;}}
+  }
+  R.rows=[...by.values()].map(o=>({name:o.name,n:o.n,avg:o.scores.length?Math.round(o.scores.reduce((s,v)=>s+v,0)/o.scores.length*100):null,best:o.scores.length?Math.round(Math.max(...o.scores)*100):null,last:o.last===null?null:Math.round(o.last*100)})).sort((x,y)=>y.n-x.n);
+  R.periodText=days===7?t('rp_7'):days===30?t('rp_30'):days===90?t('rp_90'):t('rp_all');
+  const rs=rangeSaved;
+  R.range=rs&&rs.comf?{lo:noteName(rs.comf.low),hi:noteName(rs.comf.high),span:rs.comf.high-rs.comf.low,ext:rs.ext?{lo:noteName(rs.ext.low),hi:noteName(rs.ext.high)}:null}:null;
+  return R;
+}
+const pctTxt=v=>v===null?'—':v+'%';
+function reportText(R){
+  const L=[t('rp_title'),t('rp_generated',R.generated),t('rp_period_line',R.periodText),''];
+  if(R.range){L.push(t('rp_range',R.range.lo,R.range.hi,R.range.span));if(R.range.ext)L.push(t('rp_ext',R.range.ext.lo,R.range.ext.hi));}
+  else L.push(t('rp_norange'));
+  L.push('');
+  if(!R.n){L.push(t('rp_empty'));return L.join('\n');}
+  L.push(t('rp_totals',R.n,R.nDays,R.mins));
+  if(R.avg!==null)L.push(t('rp_avg',R.avg));
+  if(R.trend)L.push(t('rp_trend',R.trend[0],R.trend[1]));
+  L.push('',t('rp_songs')+':');
+  for(const r of R.rows)L.push('• '+r.name+' — '+r.n+'× · '+t('rp_col_avg').toLowerCase()+' '+pctTxt(r.avg)+' · '+t('rp_col_best').toLowerCase()+' '+pctTxt(r.best)+' · '+t('rp_col_last').toLowerCase()+' '+pctTxt(r.last));
+  L.push('',t('rp_score_note'));
+  return L.join('\n');
+}
+function reportHtml(R){
+  let h='<!DOCTYPE html><html lang="'+(lang==='pt'?'pt-BR':'en')+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>'+esc(t('rp_title'))+'</title><style>body{font:15px/1.5 system-ui,sans-serif;max-width:720px;margin:24px auto;padding:0 16px;color:#1b1d21}h1{font-size:22px;margin:0 0 4px}.m{color:#5a6068}table{border-collapse:collapse;width:100%;margin:10px 0}th,td{border-bottom:1px solid #dcdfe4;padding:6px 8px;text-align:left}th{font-size:13px;color:#5a6068}td.n,th.n{text-align:right}.k{display:flex;gap:18px;flex-wrap:wrap;margin:12px 0}.k div{background:#f2f4f7;border-radius:8px;padding:8px 14px}.k b{display:block;font-size:22px}</style></head><body>';
+  h+='<h1>'+esc(t('rp_title'))+'</h1><div class="m">'+esc(t('rp_generated',R.generated))+' · '+esc(t('rp_period_line',R.periodText))+'</div>';
+  h+='<p>'+(R.range?esc(t('rp_range',R.range.lo,R.range.hi,R.range.span))+(R.range.ext?'<br>'+esc(t('rp_ext',R.range.ext.lo,R.range.ext.hi)):''):esc(t('rp_norange')))+'</p>';
+  if(!R.n)return h+'<p>'+esc(t('rp_empty'))+'</p></body></html>';
+  h+='<div class="k"><div><b>'+R.n+'</b>'+esc(t('lg_sessions'))+'</div><div><b>'+R.nDays+'</b>'+esc(lang==='pt'?'dias':'days')+'</div><div><b>'+R.mins+'</b>min</div>'+(R.avg!==null?'<div><b>'+R.avg+'%</b>'+esc(lang==='pt'?'nota média':'average')+'</div>':'')+'</div>';
+  if(R.trend)h+='<p>'+esc(t('rp_trend',R.trend[0],R.trend[1]))+'</p>';
+  h+='<h2 style="font-size:17px">'+esc(t('rp_songs'))+'</h2><table><thead><tr><th>'+esc(t('rp_col_song'))+'</th><th class="n">'+esc(t('rp_col_n'))+'</th><th class="n">'+esc(t('rp_col_avg'))+'</th><th class="n">'+esc(t('rp_col_best'))+'</th><th class="n">'+esc(t('rp_col_last'))+'</th></tr></thead><tbody>';
+  for(const r of R.rows)h+='<tr><td>'+esc(r.name)+'</td><td class="n">'+r.n+'</td><td class="n">'+pctTxt(r.avg)+'</td><td class="n">'+pctTxt(r.best)+'</td><td class="n">'+pctTxt(r.last)+'</td></tr>';
+  return h+'</tbody></table><p class="m">'+esc(t('rp_score_note'))+'</p></body></html>';
+}
+let lastReport=null;
+function showReport(){
+  lastReport=buildReport(+$('rpDays').value);
+  $('rpText').textContent=reportText(lastReport);$('rpOut').hidden=false;$('rpStatus').textContent='';
+}
+$('rpGen').onclick=showReport;
+$('rpShare').hidden=!navigator.share;
+$('rpCopy').onclick=async()=>{
+  const st=$('rpStatus'),txt=$('rpText').textContent;
+  try{await navigator.clipboard.writeText(txt);st.textContent=t('rp_copied');st.className='status good';}
+  catch(e){
+    try{const r=document.createRange();r.selectNodeContents($('rpText'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);
+      if(document.execCommand('copy')){st.textContent=t('rp_copied');st.className='status good';return;}}catch(e2){}
+    st.textContent=t('rp_copyfail');st.className='status bad';
+  }
+};
+$('rpShare').onclick=()=>{try{navigator.share({title:t('rp_title'),text:$('rpText').textContent}).catch(()=>{});}catch(e){}};
+$('rpDl').onclick=()=>{
+  if(!lastReport)return;
+  const blob=new Blob([reportHtml(lastReport)],{type:'text/html'}),url=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=url;a.download='vocal-trainer-report-'+dayKey(Date.now())+'.html';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+
 /* ---------- init ---------- */
 loadPrefs();
 rangeSaved=store.get('vpt-range',null);
 updateZone();applyLang();setStatusK('status_default');resize();
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 pianoPromise=loadPiano().then(n=>{if(!running&&!notes.length)setStatusK(n?'st_piano_ok':'st_piano_bad',[],n?'':'warn');}).catch(()=>{});
 </script>
 </body>
